@@ -1,0 +1,1496 @@
+<template>
+  <div class="chatgpt-voice-interface">
+    <!-- 知识图谱可视化面板 -->
+    <div class="knowledge-graph-panel" :class="{ 'collapsed': !showKnowledgeGraph }">
+      <div class="panel-header">
+        <h3>学习知识图谱</h3>
+        <el-button 
+          type="text" 
+          @click="toggleKnowledgeGraph"
+          class="toggle-btn"
+        >
+          <el-icon>{{ showKnowledgeGraph ? 'Minus' : 'Plus' }}</el-icon>
+        </el-button>
+      </div>
+      
+      <div class="knowledge-graph" v-show="showKnowledgeGraph">
+        <div class="graph-container" ref="graphContainer">
+          <!-- 动态知识节点 -->
+          <div 
+            v-for="(node, index) in knowledgeNodes" 
+            :key="node.id"
+            class="knowledge-node"
+            :class="{ 'mastered': node.mastery >= 80, 'learning': node.mastery >= 40, 'new': node.mastery < 40 }"
+            :style="{ 
+              left: node.x + '%', 
+              top: node.y + '%',
+              animationDelay: index * 0.1 + 's'
+            }"
+          >
+            <div class="node-content">
+              <span class="node-label">{{ node.name }}</span>
+              <div class="mastery-indicator">{{ node.mastery }}%</div>
+            </div>
+            <!-- 连接线 -->
+            <svg v-if="node.connections" class="connections">
+              <line 
+                v-for="connection in node.connections"
+                :key="connection"
+                :x1="0" :y1="0"
+                :x2="connection.x" :y2="connection.y"
+                class="connection-line"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ChatGPT风格对话区域 -->
+    <div class="chat-container">
+      <!-- 对话历史 -->
+      <div class="chat-messages" ref="messagesContainer">
+        <div 
+          v-for="message in chatHistory" 
+          :key="message.id"
+          class="message-wrapper"
+          :class="message.role"
+        >
+          <div class="message-avatar">
+            <div v-if="message.role === 'assistant'" class="ai-avatar">
+              <el-icon><ChatDotRound /></el-icon>
+            </div>
+            <div v-else class="user-avatar">
+              <el-icon><User /></el-icon>
+            </div>
+          </div>
+          
+          <div class="message-content">
+            <div class="message-bubble">
+              {{ message.content }}
+            </div>
+            <div class="message-time">{{ formatTime(message.timestamp) }}</div>
+            
+            <!-- AI消息的操作按钮 -->
+            <div v-if="message.role === 'assistant'" class="message-actions">
+              <el-button 
+                type="text" 
+                size="small"
+                @click="replayAudio(message.content)"
+                :disabled="isPlaying"
+              >
+                <el-icon><VideoPlay /></el-icon>
+                重播
+              </el-button>
+              <el-button 
+                type="text" 
+                size="small"
+                @click="addToKnowledgeGraph(message.keywords)"
+                v-if="message.keywords && message.keywords.length > 0"
+              >
+                <el-icon><Collection /></el-icon>
+                添加到知识图谱
+              </el-button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- AI思考中状态 -->
+        <div v-if="isAIThinking" class="message-wrapper assistant">
+          <div class="message-avatar">
+            <div class="ai-avatar thinking">
+              <el-icon><ChatDotRound /></el-icon>
+            </div>
+          </div>
+          <div class="message-content">
+            <div class="typing-indicator">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 实时语音转录显示 -->
+      <div v-if="isListening && currentTranscription.trim()" class="live-transcription">
+        <div class="transcription-content">
+          <el-icon class="mic-icon"><Microphone /></el-icon>
+          <span class="transcription-text">{{ currentTranscription }}</span>
+          <div class="audio-waves">
+            <span v-for="i in 4" :key="i" class="wave"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ChatGPT风格输入区域 -->
+      <div class="chat-input-area">
+        <!-- 语音按钮 -->
+        <div class="voice-control">
+          <button 
+            class="voice-btn"
+            :class="{ 
+              'listening': isListening || isSpacebarPressed,
+              'disabled': isAIThinking,
+              'interrupt-mode': isPlaying && !isListening
+            }"
+            @mousedown="handleVoiceButtonDown"
+            @mouseup="handleVoiceButtonUp"
+            @touchstart="handleVoiceButtonDown"
+            @touchend="handleVoiceButtonUp"
+            :disabled="isAIThinking"
+            :title="isPlaying ? '点击中断语音并开始录音' : '按住说话'"
+          >
+            <el-icon v-if="!isListening"><Microphone /></el-icon>
+            <el-icon v-else><VideoPause /></el-icon>
+            
+            <!-- 录音波形动画 -->
+            <div v-if="isListening || isSpacebarPressed" class="recording-animation">
+              <div class="pulse-ring"></div>
+              <div class="pulse-ring delay-1"></div>
+              <div class="pulse-ring delay-2"></div>
+            </div>
+          </button>
+          
+          <div class="voice-hint">
+            {{ getVoiceHintText() }}
+          </div>
+        </div>
+
+        <!-- 文字输入框（备用） -->
+        <div class="text-input-backup" v-if="showTextInput">
+          <el-input
+            v-model="textInput"
+            placeholder="或者在这里输入文字..."
+            @keyup.enter="sendTextMessage"
+            :disabled="isAIThinking"
+          >
+            <template #append>
+              <el-button @click="sendTextMessage" :disabled="!textInput.trim() || isAIThinking">
+                发送
+              </el-button>
+            </template>
+          </el-input>
+        </div>
+
+        <!-- 功能按钮 -->
+        <div class="function-buttons">
+          <el-button 
+            type="text" 
+            @click="toggleTextInput"
+            class="function-btn"
+          >
+            <el-icon><EditPen /></el-icon>
+          </el-button>
+          
+          <el-button 
+            type="text" 
+            @click="saveConversation"
+            class="function-btn"
+            :disabled="chatHistory.length === 0"
+          >
+            <el-icon><Document /></el-icon>
+          </el-button>
+          
+          <el-button 
+            type="text" 
+            @click="clearConversation"
+            class="function-btn"
+            :disabled="chatHistory.length === 0"
+          >
+            <el-icon><Delete /></el-icon>
+          </el-button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 学习进度悬浮提示 -->
+    <div v-if="showProgressToast" class="progress-toast">
+      <div class="toast-content">
+        <el-icon class="success-icon"><SuccessFilled /></el-icon>
+        <span>知识点掌握度提升！{{ latestProgress }}</span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { 
+  ChatDotRound, User, VideoPlay, Microphone, VideoPause, EditPen, 
+  Document, Delete, Collection, SuccessFilled, Plus, Minus
+} from '@element-plus/icons-vue'
+
+// 数据模型
+interface ChatMessage {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+  timestamp: string
+  keywords?: string[]
+  audioUrl?: string
+}
+
+interface KnowledgeNode {
+  id: string
+  name: string
+  mastery: number
+  x: number
+  y: number
+  connections?: { x: number, y: number }[]
+}
+
+// Props
+interface Props {
+  modelValue: boolean
+}
+
+interface Emits {
+  (e: 'update:modelValue', value: boolean): void
+}
+
+const props = defineProps<Props>()
+const emit = defineEmits<Emits>()
+
+// Refs
+const messagesContainer = ref<HTMLElement>()
+const graphContainer = ref<HTMLElement>()
+
+// 状态管理
+const isListening = ref(false)
+const isAIThinking = ref(false)
+const isPlaying = ref(false)
+const currentTranscription = ref('')
+const textInput = ref('')
+const showTextInput = ref(false)
+const showKnowledgeGraph = ref(true)
+const showProgressToast = ref(false)
+const latestProgress = ref('')
+
+// ElevenLabs语音识别相关 
+const mediaRecorder = ref<MediaRecorder | null>(null)
+const audioChunks = ref<Blob[]>([])
+const currentRecordingStream = ref<MediaStream | null>(null)
+const isRecordingToBackend = ref(false)
+const isSpacebarPressed = ref(false)
+const currentAudio = ref<HTMLAudioElement | null>(null)
+const audioPlaybackQueue = ref<string[]>([])
+
+// 聊天历史
+const chatHistory = ref<ChatMessage[]>([
+  {
+    id: '1',
+    role: 'assistant',
+    content: '你好！我是北冥智学AI导师，很高兴与你对话。你可以按住语音按钮与我交流任何学习问题！',
+    timestamp: new Date().toISOString(),
+    keywords: ['AI导师', '学习', '对话']
+  }
+])
+
+// 知识图谱节点
+const knowledgeNodes = ref<KnowledgeNode[]>([
+  { id: '1', name: '数学基础', mastery: 65, x: 20, y: 20 },
+  { id: '2', name: '代数运算', mastery: 45, x: 50, y: 35 },
+  { id: '3', name: '几何图形', mastery: 30, x: 25, y: 60 },
+  { id: '4', name: '函数概念', mastery: 75, x: 70, y: 25 },
+  { id: '5', name: '方程求解', mastery: 55, x: 75, y: 70 }
+])
+
+// 计算属性
+const isVoiceChatVisible = computed({
+  get: () => props.modelValue,
+  set: (value) => emit('update:modelValue', value)
+})
+
+// 初始化ElevenLabs语音服务
+const initializeVoiceService = () => {
+  try {
+    console.log('🎯 初始化ElevenLabs语音服务')
+    // 检查麦克风权限
+    return navigator.mediaDevices.getUserMedia({ audio: true })
+      .then(() => {
+        console.log('✅ 麦克风权限获取成功')
+        return true
+      })
+      .catch((error) => {
+        console.error('❌ 麦克风权限获取失败:', error)
+        ElMessage.error('请允许麦克风权限以使用语音功能')
+        return false
+      })
+  } catch (error) {
+    console.error('语音服务初始化失败:', error)
+    ElMessage.error('语音服务初始化失败')
+    return Promise.resolve(false)
+  }
+}
+
+// 发送音频到讯飞STT进行转录
+const transcribeAudioWithXunfei = async (audioBlob: Blob): Promise<string> => {
+  try {
+    console.log('🎯 发送音频到讯飞STT')
+    
+    const formData = new FormData()
+    formData.append('audio', audioBlob, 'recording.wav')
+    
+    const response = await fetch('http://localhost:8010/api/v1/agents/speech-to-text', {
+      method: 'POST',
+      body: formData
+    })
+    
+    if (!response.ok) {
+      throw new Error(`STT API错误: ${response.status}`)
+    }
+    
+    const result = await response.json()
+    
+    if (result.success && result.text) {
+      console.log('✅ 讯飞STT转录成功:', result.text)
+      return result.text.trim()
+    } else {
+      console.warn('⚠️ STT转录未返回文本:', result)
+      return ''
+    }
+    
+  } catch (error) {
+    console.error('❌ 讯飞STT转录失败:', error)
+    ElMessage.error('语音识别失败，请重试')
+    return ''
+  }
+}
+
+// 实时转录显示 (模拟效果，真实转录在录音结束后)
+const simulateRealtimeTranscription = () => {
+  if (!isListening.value) return
+  
+  const phrases = [
+    '正在识别...',
+    '我想问一个问题',
+    '关于数学函数',
+    '什么是二次函数',
+    '请详细解释一下'
+  ]
+  
+  let currentIndex = 0
+  const interval = setInterval(() => {
+    if (!isListening.value) {
+      clearInterval(interval)
+      return
+    }
+    
+    currentTranscription.value = phrases[currentIndex] || '正在处理语音...'
+    currentIndex = (currentIndex + 1) % phrases.length
+  }, 800)
+  
+  // 清理定时器
+  setTimeout(() => {
+    clearInterval(interval)
+  }, 10000)
+}
+
+// 开始语音录制 - 使用ElevenLabs STT
+const startVoiceRecording = async () => {
+  if (isAIThinking.value) return
+  
+  try {
+    console.log('🎤 开始ElevenLabs语音录制')
+    isListening.value = true
+    isRecordingToBackend.value = true
+    currentTranscription.value = ''
+    
+    // 开始实时转录显示模拟
+    simulateRealtimeTranscription()
+    
+    // 获取媒体流
+    const stream = await navigator.mediaDevices.getUserMedia({ 
+      audio: {
+        sampleRate: 44100,
+        channelCount: 1,
+        echoCancellation: true,
+        noiseSuppression: true
+      } 
+    })
+    
+    currentRecordingStream.value = stream
+    
+    // 创建MediaRecorder用于录音
+    const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') 
+      ? 'audio/webm;codecs=opus'
+      : MediaRecorder.isTypeSupported('audio/mp4') 
+        ? 'audio/mp4'
+        : 'audio/webm'
+        
+    mediaRecorder.value = new MediaRecorder(stream, { mimeType })
+    audioChunks.value = []
+    
+    mediaRecorder.value.ondataavailable = (event) => {
+      if (event.data.size > 0) {
+        audioChunks.value.push(event.data)
+      }
+    }
+    
+    mediaRecorder.value.onstart = () => {
+      console.log('🎤 录音开始')
+    }
+    
+    mediaRecorder.value.onstop = async () => {
+      console.log('🎤 录音停止，开始处理音频')
+      await processRecordedAudio()
+    }
+    
+    // 开始录音
+    mediaRecorder.value.start(100) // 每100ms收集一次数据
+    
+  } catch (error) {
+    console.error('❌ 录音启动失败:', error)
+    ElMessage.error('无法访问麦克风，请检查权限设置')
+    isListening.value = false
+    isRecordingToBackend.value = false
+  }
+}
+
+// 停止语音录制 - 使用ElevenLabs STT
+const stopVoiceRecording = async () => {
+  if (!isListening.value) return
+  
+  console.log('🎤 停止ElevenLabs语音录制')
+  isListening.value = false
+  
+  try {
+    // 停止录音
+    if (mediaRecorder.value && mediaRecorder.value.state !== 'inactive') {
+      mediaRecorder.value.stop()
+    }
+    
+    // 停止媒体流
+    if (currentRecordingStream.value) {
+      currentRecordingStream.value.getTracks().forEach(track => track.stop())
+      currentRecordingStream.value = null
+    }
+    
+  } catch (error) {
+    console.error('❌ 停止录音失败:', error)
+    await processRecordedAudio() // 尝试处理已录制的音频
+  }
+}
+
+// 处理录制的音频
+const processRecordedAudio = async () => {
+  try {
+    if (audioChunks.value.length === 0) {
+      console.warn('⚠️ 没有录制到音频数据')
+      ElMessage.warning('没有录制到音频，请重试')
+      currentTranscription.value = ''
+      isRecordingToBackend.value = false
+      return
+    }
+    
+    // 合并音频数据
+    const audioBlob = new Blob(audioChunks.value, { type: 'audio/webm' })
+    console.log(`📦 音频数据大小: ${audioBlob.size} bytes`)
+    
+    if (audioBlob.size < 1000) {
+      console.warn('⚠️ 音频数据太小，可能录制失败')
+      ElMessage.warning('录制时间太短，请重试')
+      currentTranscription.value = ''
+      isRecordingToBackend.value = false
+      return
+    }
+    
+    // 显示处理状态
+    currentTranscription.value = '正在处理语音...'
+    
+    // 使用ElevenLabs STT进行转录
+    const transcript = await transcribeAudioWithElevenLabs(audioBlob)
+    
+    if (transcript && transcript.trim()) {
+      console.log('✅ ElevenLabs转录成功:', transcript)
+      currentTranscription.value = transcript
+      
+      // 发送转录结果到AI
+      await sendVoiceMessage(transcript)
+    } else {
+      console.warn('⚠️ ElevenLabs未返回转录结果')
+      ElMessage.warning('没有识别到语音内容，请重试')
+    }
+    
+  } catch (error) {
+    console.error('❌ 音频处理失败:', error)
+    ElMessage.error('音频处理失败，请重试')
+  } finally {
+    // 清理状态
+    audioChunks.value = []
+    isRecordingToBackend.value = false
+    setTimeout(() => {
+      currentTranscription.value = ''
+    }, 3000)
+  }
+}
+
+// 停止当前音频播放
+const stopCurrentAudio = () => {
+  if (currentAudio.value) {
+    try {
+      currentAudio.value.pause()
+      currentAudio.value.currentTime = 0
+      console.log('🔇 语音播放已中断')
+    } catch (error) {
+      console.error('中断语音播放失败:', error)
+    }
+    currentAudio.value = null
+  }
+  
+  // 清空播放队列
+  audioPlaybackQueue.value = []
+  isPlaying.value = false
+}
+
+// 使用ElevenLabs STT进行转录
+    const transcript = await transcribeAudioWithElevenLabs(audioBlob)
+    
+    if (transcript && transcript.trim()) {
+      console.log('✅ ElevenLabs转录成功:', transcript)
+      currentTranscription.value = transcript
+      
+      // 发送转录结果到AI
+      await sendVoiceMessage(transcript)
+    } else {
+      console.warn('⚠️ ElevenLabs未返回转录结果')
+      ElMessage.warning('没有识别到语音内容，请重试')
+    }
+    
+  } catch (error) {
+    console.error('❌ 音频处理失败:', error)
+    ElMessage.error('音频处理失败，请重试')
+  } finally {
+    // 清理状态
+    audioChunks.value = []
+    isRecordingToBackend.value = false
+    setTimeout(() => {
+      currentTranscription.value = ''
+    }, 3000)
+  }
+}
+
+// 发送语音消息
+const sendVoiceMessage = async (transcript: string) => {
+  if (!transcript.trim()) return
+  
+  // 添加用户消息
+  const userMessage: ChatMessage = {
+    id: Date.now().toString(),
+    role: 'user',
+    content: transcript,
+    timestamp: new Date().toISOString()
+  }
+  
+  chatHistory.value.push(userMessage)
+  scrollToBottom()
+  
+  // 获取AI回复
+  await getAIResponse(transcript)
+}
+
+// 发送文本消息
+const sendTextMessage = async () => {
+  if (!textInput.value.trim()) return
+  
+  await sendVoiceMessage(textInput.value.trim())
+  textInput.value = ''
+}
+
+// 获取AI回复
+const getAIResponse = async (userMessage: string) => {
+  isAIThinking.value = true
+  
+  try {
+    const response = await fetch('http://localhost:8001/api/v1/agents/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: userMessage,
+        session_id: 'voice_' + Date.now()
+      })
+    })
+    
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`)
+    }
+    
+    const data = await response.json()
+    
+    // 提取关键词（模拟）
+    const keywords = extractKeywords(data.content)
+    
+    const aiMessage: ChatMessage = {
+      id: data.message_id || Date.now().toString(),
+      role: 'assistant',
+      content: data.content,
+      timestamp: new Date().toISOString(),
+      keywords
+    }
+    
+    chatHistory.value.push(aiMessage)
+    scrollToBottom()
+    
+    // 更新知识图谱
+    updateKnowledgeGraph(keywords)
+    
+    // 自动播放语音回复
+    await playTextAsSpeech(data.content)
+    
+  } catch (error) {
+    console.error('AI回复失败:', error)
+    ElMessage.error('AI回复失败，请重试')
+    
+    const fallbackMessage: ChatMessage = {
+      id: Date.now().toString(),
+      role: 'assistant',
+      content: '抱歉，我现在无法回答。请稍后重试。',
+      timestamp: new Date().toISOString()
+    }
+    
+    chatHistory.value.push(fallbackMessage)
+    scrollToBottom()
+    
+  } finally {
+    isAIThinking.value = false
+  }
+}
+
+// 播放文本为语音 - 支持中断
+const playTextAsSpeech = async (text: string) => {
+  try {
+    // 如果已经有音频在播放，先停止
+    if (isPlaying.value) {
+      stopCurrentAudio()
+    }
+    
+    isPlaying.value = true
+    console.log('🔊 开始播放语音:', text.substring(0, 20) + '...')
+    
+    const response = await fetch('http://localhost:8004/api/v1/agents/text-to-speech', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        text: text,
+        voice_id: null // 使用默认女声
+      })
+    })
+    
+    if (!response.ok) {
+      throw new Error(`TTS HTTP ${response.status}`)
+    }
+    
+    const result = await response.json()
+    
+    if (result.success && result.audio_base64) {
+      const audioBlob = new Blob([
+        Uint8Array.from(atob(result.audio_base64), c => c.charCodeAt(0))
+      ], { type: 'audio/mpeg' })
+      
+      const audioUrl = URL.createObjectURL(audioBlob)
+      const audio = new Audio(audioUrl)
+      
+      // 保存当前音频引用
+      currentAudio.value = audio
+      
+      audio.onloadstart = () => {
+        console.log('🔊 音频开始加载')
+      }
+      
+      audio.onplay = () => {
+        console.log('🔊 音频开始播放')
+      }
+      
+      audio.onended = () => {
+        console.log('🔇 音频播放结束')
+        isPlaying.value = false
+        currentAudio.value = null
+        URL.revokeObjectURL(audioUrl)
+        
+        // 处理队列中的下一个音频
+        playNextAudio()
+      }
+      
+      audio.onerror = (error) => {
+        console.error('🚫 音频播放错误:', error)
+        isPlaying.value = false
+        currentAudio.value = null
+        URL.revokeObjectURL(audioUrl)
+      }
+      
+      audio.onpause = () => {
+        console.log('⏸️ 音频播放已暂停')
+        isPlaying.value = false
+        currentAudio.value = null
+      }
+      
+      // 开始播放
+      await audio.play()
+      
+    } else {
+      throw new Error('未获取到有效音频数据')
+    }
+    
+  } catch (error) {
+    console.error('语音播放失败:', error)
+    isPlaying.value = false
+    currentAudio.value = null
+  }
+}
+
+// 播放队列中的下一个音频
+const playNextAudio = () => {
+  if (audioPlaybackQueue.value.length > 0) {
+    const nextText = audioPlaybackQueue.value.shift()
+    if (nextText) {
+      playTextAsSpeech(nextText)
+    }
+  }
+}
+
+// 提取关键词（模拟智能提取）
+const extractKeywords = (text: string): string[] => {
+  const mathKeywords = ['数学', '函数', '方程', '几何', '代数', '微积分', '统计']
+  const physicsKeywords = ['物理', '力学', '电磁', '热力学', '光学', '量子']
+  const chemKeywords = ['化学', '分子', '原子', '反应', '化合物']
+  
+  const allKeywords = [...mathKeywords, ...physicsKeywords, ...chemKeywords]
+  
+  return allKeywords.filter(keyword => text.includes(keyword))
+}
+
+// 更新知识图谱
+const updateKnowledgeGraph = (keywords: string[]) => {
+  keywords.forEach(keyword => {
+    const node = knowledgeNodes.value.find(n => n.name.includes(keyword))
+    if (node) {
+      node.mastery = Math.min(100, node.mastery + Math.random() * 10 + 5)
+      
+      // 显示进度提示
+      showProgressToast.value = true
+      latestProgress.value = `${node.name}: ${Math.round(node.mastery)}%`
+      
+      setTimeout(() => {
+        showProgressToast.value = false
+      }, 3000)
+    }
+  })
+}
+
+// 工具函数
+const scrollToBottom = () => {
+  nextTick(() => {
+    if (messagesContainer.value) {
+      messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
+    }
+  })
+}
+
+const formatTime = (timestamp: string) => {
+  return new Date(timestamp).toLocaleTimeString('zh-CN', {
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+}
+
+// 处理声音按钮事件
+const handleVoiceButtonDown = () => {
+  if (isAIThinking.value) return
+  
+  // 如果正在播放，先中断
+  if (isPlaying.value) {
+    stopCurrentAudio()
+  }
+  
+  startVoiceRecording()
+}
+
+const handleVoiceButtonUp = () => {
+  stopVoiceRecording()
+}
+
+// 获取语音提示文字
+const getVoiceHintText = () => {
+  if (isListening.value || isSpacebarPressed.value) {
+    return '正在记录...（松开发送）'
+  } else if (isPlaying.value) {
+    return '点击中断语音并开始录音'
+  } else {
+    return '按住说话 或 空格键'
+  }
+}
+
+// 空格键事件处理 - 与录音按钮使用相同逻辑
+const handleKeyDown = (event: KeyboardEvent) => {
+  if (event.code === 'Space' && !isSpacebarPressed.value && !isAIThinking.value) {
+    event.preventDefault()
+    
+    // 如果正在播放语音，先中断播放
+    if (isPlaying.value) {
+      stopCurrentAudio()
+    }
+    
+    isSpacebarPressed.value = true
+    // 使用与按钮相同的逻辑
+    handleVoiceButtonDown()
+  }
+}
+
+const handleKeyUp = (event: KeyboardEvent) => {
+  if (event.code === 'Space' && isSpacebarPressed.value) {
+    event.preventDefault()
+    isSpacebarPressed.value = false
+    // 使用与按钮相同的逻辑
+    handleVoiceButtonUp()
+  }
+}
+
+const replayAudio = (text: string) => {
+  playTextAsSpeech(text)
+}
+
+const addToKnowledgeGraph = (keywords: string[]) => {
+  updateKnowledgeGraph(keywords)
+  ElMessage.success('已添加到知识图谱')
+}
+
+const toggleTextInput = () => {
+  showTextInput.value = !showTextInput.value
+}
+
+const toggleKnowledgeGraph = () => {
+  showKnowledgeGraph.value = !showKnowledgeGraph.value
+}
+
+const saveConversation = async () => {
+  try {
+    // 保存对话记录到localStorage或发送到服务器
+    const conversationData = {
+      id: Date.now().toString(),
+      timestamp: new Date().toISOString(),
+      messages: chatHistory.value,
+      knowledgeProgress: knowledgeNodes.value
+    }
+    
+    localStorage.setItem(`conversation_${conversationData.id}`, JSON.stringify(conversationData))
+    ElMessage.success('对话记录已保存到学习进度')
+    
+  } catch (error) {
+    ElMessage.error('保存失败')
+  }
+}
+
+const clearConversation = async () => {
+  try {
+    await ElMessageBox.confirm('确定要清空当前对话吗？', '确认', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    
+    chatHistory.value = [{
+      id: '1',
+      role: 'assistant',
+      content: '对话已清空。有什么可以帮助你的吗？',
+      timestamp: new Date().toISOString()
+    }]
+    
+    ElMessage.success('对话已清空')
+    
+  } catch {
+    // 用户取消
+  }
+}
+
+// 生命周期
+onMounted(async () => {
+  await initializeVoiceService()
+  scrollToBottom()
+  
+  // 添加空格键事件监听
+  window.addEventListener('keydown', handleKeyDown)
+  window.addEventListener('keyup', handleKeyUp)
+})
+
+onUnmounted(() => {
+  // 清理录音资源
+  isListening.value = false
+  isRecordingToBackend.value = false
+  isSpacebarPressed.value = false
+  
+  // 停止正在播放的音频
+  if (currentAudio.value) {
+    stopCurrentAudio()
+  }
+  
+  // 移除空格键事件监听
+  window.removeEventListener('keydown', handleKeyDown)
+  window.removeEventListener('keyup', handleKeyUp)
+  
+  if (mediaRecorder.value) {
+    try {
+      if (mediaRecorder.value.state !== 'inactive') {
+        mediaRecorder.value.stop()
+      }
+    } catch (error) {
+      console.error('清理MediaRecorder失败:', error)
+    }
+  }
+  
+  if (currentRecordingStream.value) {
+    try {
+      currentRecordingStream.value.getTracks().forEach(track => track.stop())
+    } catch (error) {
+      console.error('清理录音流失败:', error)
+    }
+  }
+})
+</script>
+
+<style scoped>
+.chatgpt-voice-interface {
+  display: flex;
+  height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+/* 知识图谱面板 */
+.knowledge-graph-panel {
+  width: 350px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.knowledge-graph-panel.collapsed {
+  width: 60px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.panel-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.toggle-btn {
+  color: white;
+  min-width: 32px;
+  height: 32px;
+}
+
+.knowledge-graph {
+  height: calc(100vh - 80px);
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.graph-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.knowledge-node {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  animation: nodeAppear 0.5s ease-out;
+}
+
+.knowledge-node.new {
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+  box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+}
+
+.knowledge-node.learning {
+  background: linear-gradient(135deg, #feca57, #ff9ff3);
+  box-shadow: 0 4px 15px rgba(254, 202, 87, 0.4);
+}
+
+.knowledge-node.mastered {
+  background: linear-gradient(135deg, #48dbfb, #0abde3);
+  box-shadow: 0 4px 15px rgba(72, 219, 251, 0.4);
+}
+
+.node-content {
+  text-align: center;
+  font-size: 0.7rem;
+}
+
+.node-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.mastery-indicator {
+  font-size: 0.6rem;
+  opacity: 0.9;
+}
+
+/* 聊天容器 */
+.chat-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2rem;
+  scroll-behavior: smooth;
+}
+
+.message-wrapper {
+  display: flex;
+  margin-bottom: 2rem;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.message-wrapper.user {
+  flex-direction: row-reverse;
+}
+
+.message-avatar {
+  flex-shrink: 0;
+}
+
+.ai-avatar, .user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.ai-avatar {
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+}
+
+.ai-avatar.thinking {
+  animation: thinkingPulse 2s ease-in-out infinite;
+}
+
+.user-avatar {
+  background: linear-gradient(135deg, #43e97b, #38f9d7);
+}
+
+.message-content {
+  max-width: 70%;
+}
+
+.message-bubble {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 18px;
+  padding: 1rem 1.5rem;
+  backdrop-filter: blur(10px);
+  line-height: 1.5;
+}
+
+.message-wrapper.user .message-bubble {
+  background: rgba(67, 233, 123, 0.2);
+}
+
+.message-time {
+  font-size: 0.75rem;
+  opacity: 0.7;
+  margin-top: 0.5rem;
+}
+
+.message-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.message-actions .el-button {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.75rem;
+}
+
+/* 打字指示器 */
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1rem;
+}
+
+.typing-indicator span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  animation: typing 1.4s ease-in-out infinite;
+}
+
+.typing-indicator span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-indicator span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* 实时转录 */
+.live-transcription {
+  margin: 0 2rem 1rem 2rem;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 25px;
+  padding: 1rem 1.5rem;
+  backdrop-filter: blur(10px);
+  animation: slideUp 0.3s ease-out;
+}
+
+.transcription-content {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mic-icon {
+  color: #4caf50;
+  font-size: 1.2rem;
+  animation: micPulse 2s ease-in-out infinite;
+}
+
+.transcription-text {
+  flex: 1;
+  font-size: 0.9rem;
+}
+
+.audio-waves {
+  display: flex;
+  gap: 2px;
+}
+
+.wave {
+  width: 3px;
+  height: 16px;
+  background: linear-gradient(to top, #4caf50, #8bc34a);
+  border-radius: 1.5px;
+  animation: waveMotion 1.2s ease-in-out infinite;
+}
+
+.wave:nth-child(2) { animation-delay: 0.1s; }
+.wave:nth-child(3) { animation-delay: 0.2s; }
+.wave:nth-child(4) { animation-delay: 0.3s; }
+
+/* 输入区域 */
+.chat-input-area {
+  padding: 1.5rem 2rem;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.voice-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.voice-btn {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #4caf50, #8bc34a);
+  color: white;
+  font-size: 2rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  outline: none;
+}
+
+.voice-btn:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+}
+
+.voice-btn.listening {
+  background: linear-gradient(135deg, #f44336, #ff5722);
+  animation: recordingPulse 2s ease-in-out infinite;
+}
+
+.voice-btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.voice-btn.interrupt-mode {
+  background: linear-gradient(135deg, #ff9500, #ffad33);
+  animation: interruptPulse 1.5s ease-in-out infinite;
+  transform: scale(1.02);
+}
+
+.voice-btn.interrupt-mode:hover {
+  background: linear-gradient(135deg, #ff7f00, #ff9500);
+  transform: scale(1.08);
+  box-shadow: 0 12px 30px rgba(255, 149, 0, 0.5);
+}
+
+.recording-animation {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  right: -10px;
+  bottom: -10px;
+}
+
+.pulse-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 2px solid rgba(244, 67, 54, 0.5);
+  border-radius: 50%;
+  animation: pulseRing 2s ease-out infinite;
+}
+
+.pulse-ring.delay-1 {
+  animation-delay: 0.3s;
+}
+
+.pulse-ring.delay-2 {
+  animation-delay: 0.6s;
+}
+
+.voice-hint {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.text-input-backup {
+  margin-bottom: 1rem;
+}
+
+.function-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.function-btn {
+  color: rgba(255, 255, 255, 0.8);
+  width: 40px;
+  height: 40px;
+}
+
+/* 进度提示 */
+.progress-toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: rgba(76, 175, 80, 0.9);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+  animation: toastSlideIn 0.3s ease-out;
+  z-index: 1000;
+}
+
+.toast-content {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.success-icon {
+  font-size: 1.2rem;
+}
+
+/* 动画 */
+@keyframes nodeAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes thinkingPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+@keyframes typing {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes micPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes waveMotion {
+  0%, 100% {
+    height: 8px;
+    opacity: 0.7;
+  }
+  50% {
+    height: 20px;
+    opacity: 1;
+  }
+}
+
+@keyframes recordingPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.7);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 20px rgba(244, 67, 54, 0);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+@keyframes interruptPulse {
+  0%, 100% {
+    transform: scale(1.02);
+    box-shadow: 0 0 0 0 rgba(255, 149, 0, 0.8);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 15px rgba(255, 149, 0, 0);
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .chatgpt-voice-interface {
+    flex-direction: column;
+  }
+  
+  .knowledge-graph-panel {
+    width: 100%;
+    height: 200px;
+  }
+  
+  .knowledge-graph-panel.collapsed {
+    height: 60px;
+    width: 100%;
+  }
+  
+  .chat-messages {
+    padding: 1rem;
+  }
+  
+  .message-content {
+    max-width: 85%;
+  }
+  
+  .voice-btn {
+    width: 70px;
+    height: 70px;
+    font-size: 1.8rem;
+  }
+}
+
+/* 自定义滚动条 */
+.chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+</style>

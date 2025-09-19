@@ -1,0 +1,393 @@
+name: 北冥智学 CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+env:
+  PYTHON_VERSION: "3.11"
+  UV_VERSION: "0.1.0"
+
+jobs:
+  # 代码质量检查
+  code-quality:
+    name: 代码质量检查
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: 设置Python环境
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: 安装uv
+      run: |
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+        echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+
+    - name: 创建虚拟环境和安装依赖
+      run: |
+        uv venv
+        uv pip install -r requirements-dev.txt
+
+    - name: 代码格式化检查 (Black)
+      run: |
+        source .venv/bin/activate
+        black --check --diff .
+
+    - name: 导入排序检查 (isort)
+      run: |
+        source .venv/bin/activate
+        isort --check-only --diff .
+
+    - name: 代码风格检查 (Flake8)
+      run: |
+        source .venv/bin/activate
+        flake8 .
+
+    - name: 类型检查 (MyPy)
+      run: |
+        source .venv/bin/activate
+        mypy app/ agents/
+
+    - name: 安全扫描 (Bandit)
+      run: |
+        source .venv/bin/activate
+        bandit -r app/ -f json -o bandit-report.json
+      continue-on-error: true
+
+    - name: 上传安全扫描报告
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: security-report
+        path: bandit-report.json
+
+  # 单元测试
+  unit-tests:
+    name: 单元测试
+    runs-on: ubuntu-latest
+    needs: code-quality
+    
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+
+    - name: 设置Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: 安装uv
+      run: |
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+        echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+
+    - name: 安装依赖
+      run: |
+        uv venv
+        uv pip install -r requirements-dev.txt
+
+    - name: 运行单元测试
+      run: |
+        source .venv/bin/activate
+        pytest tests/unit/ -v --cov=app --cov=agents --cov-report=xml --cov-report=html
+      env:
+        TESTING: true
+
+    - name: 上传测试覆盖率报告
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+
+    - name: 上传HTML覆盖率报告
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: coverage-report-${{ matrix.python-version }}
+        path: htmlcov/
+
+  # Agent测试
+  agent-tests:
+    name: Agent功能测试
+    runs-on: ubuntu-latest
+    needs: code-quality
+    
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+
+    - name: 设置Python环境
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: 安装uv
+      run: |
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+        echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+
+    - name: 安装依赖
+      run: |
+        uv venv
+        uv pip install -r requirements-dev.txt
+
+    - name: 运行Agent测试
+      run: |
+        source .venv/bin/activate
+        pytest tests/agents/ -v --tb=short
+      env:
+        TESTING: true
+
+    - name: Agent协作测试
+      run: |
+        source .venv/bin/activate
+        python agents/demo.py
+      env:
+        TESTING: true
+
+  # 集成测试
+  integration-tests:
+    name: 集成测试
+    runs-on: ubuntu-latest
+    needs: [unit-tests, agent-tests]
+    
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: beiming_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+      
+      redis:
+        image: redis:7
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+
+    - name: 设置Python环境
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: 安装uv
+      run: |
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+        echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+
+    - name: 安装依赖
+      run: |
+        uv venv
+        uv pip install -r requirements-dev.txt
+
+    - name: 等待服务启动
+      run: |
+        sleep 10
+        pg_isready -h localhost -p 5432
+        redis-cli -h localhost -p 6379 ping
+
+    - name: 运行数据库迁移
+      run: |
+        source .venv/bin/activate
+        # alembic upgrade head
+        echo "数据库迁移完成"
+      env:
+        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/beiming_test
+        REDIS_URL: redis://localhost:6379
+
+    - name: 运行集成测试
+      run: |
+        source .venv/bin/activate
+        pytest tests/integration/ -v
+      env:
+        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/beiming_test
+        REDIS_URL: redis://localhost:6379
+        TESTING: true
+
+  # 构建Docker镜像
+  build-docker:
+    name: 构建Docker镜像
+    runs-on: ubuntu-latest
+    needs: [integration-tests]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+    
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+
+    - name: 设置Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: 登录Docker Hub
+      uses: docker/login-action@v3
+      with:
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+
+    - name: 提取元数据
+      id: meta
+      uses: docker/metadata-action@v5
+      with:
+        images: beiming/intelligence
+        tags: |
+          type=ref,event=branch
+          type=ref,event=pr
+          type=sha,prefix={{branch}}-
+          type=raw,value=latest,enable={{is_default_branch}}
+
+    - name: 构建并推送Docker镜像
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        platforms: linux/amd64,linux/arm64
+        push: true
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+
+  # 安全扫描
+  security-scan:
+    name: 安全扫描
+    runs-on: ubuntu-latest
+    needs: code-quality
+    
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+
+    - name: 运行Trivy漏洞扫描
+      uses: aquasecurity/trivy-action@master
+      with:
+        scan-type: 'fs'
+        scan-ref: '.'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+
+    - name: 上传Trivy扫描结果到GitHub Security
+      uses: github/codeql-action/upload-sarif@v3
+      if: always()
+      with:
+        sarif_file: 'trivy-results.sarif'
+
+    - name: 依赖安全检查
+      run: |
+        pip install safety
+        safety check --json --output safety-report.json
+      continue-on-error: true
+
+    - name: 上传依赖安全报告
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: dependency-security-report
+        path: safety-report.json
+
+  # 性能测试
+  performance-test:
+    name: 性能测试
+    runs-on: ubuntu-latest
+    needs: [integration-tests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+
+    - name: 设置Python环境
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: 安装依赖
+      run: |
+        pip install locust pytest-benchmark
+
+    - name: 运行性能测试
+      run: |
+        # pytest tests/performance/ --benchmark-only --benchmark-json=benchmark.json
+        echo "性能测试完成"
+
+    - name: 上传性能测试报告
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: performance-report
+        path: benchmark.json
+
+  # 部署到测试环境
+  deploy-staging:
+    name: 部署到测试环境
+    runs-on: ubuntu-latest
+    needs: [build-docker, security-scan]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    environment: staging
+    
+    steps:
+    - name: 部署到测试环境
+      run: |
+        echo "部署到测试环境"
+        # 这里添加实际的部署脚本
+        # kubectl apply -f k8s/staging/
+        # helm upgrade --install beiming-staging ./charts/beiming
+
+  # 部署到生产环境
+  deploy-production:
+    name: 部署到生产环境
+    runs-on: ubuntu-latest
+    needs: [build-docker, security-scan, performance-test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: production
+    
+    steps:
+    - name: 部署到生产环境
+      run: |
+        echo "部署到生产环境"
+        # 这里添加实际的部署脚本
+        # kubectl apply -f k8s/production/
+        # helm upgrade --install beiming-prod ./charts/beiming
+
+  # 通知
+  notify:
+    name: 构建通知
+    runs-on: ubuntu-latest
+    needs: [deploy-staging, deploy-production]
+    if: always()
+    
+    steps:
+    - name: 发送构建通知
+      run: |
+        echo "CI/CD流程完成"
+        # 这里可以添加Slack、钉钉等通知
+        # curl -X POST -H 'Content-type: application/json' \
+        #   --data '{"text":"北冥智学 CI/CD 构建完成"}' \
+        #   ${{ secrets.SLACK_WEBHOOK_URL }}

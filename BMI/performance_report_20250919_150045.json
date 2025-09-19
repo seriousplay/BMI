@@ -1,0 +1,166 @@
+{
+  "timestamp": "2025-09-19T15:00:45.097751",
+  "base_url": "http://localhost:8008",
+  "test_reports": [
+    {
+      "endpoint": "/",
+      "total_requests": 50,
+      "successful_requests": 50,
+      "failed_requests": 0,
+      "success_rate": 100.0,
+      "avg_response_time_ms": 4.206762313842773,
+      "min_response_time_ms": 1.6109943389892578,
+      "max_response_time_ms": 11.917829513549805,
+      "p95_response_time_ms": 11.55627965927124,
+      "requests_per_second": 47.30887932553301,
+      "test_duration": 1.0568840503692627
+    },
+    {
+      "endpoint": "/api/v1/health",
+      "total_requests": 120,
+      "successful_requests": 120,
+      "failed_requests": 0,
+      "success_rate": 100.0,
+      "avg_response_time_ms": 4.731396834055583,
+      "min_response_time_ms": 1.8320083618164062,
+      "max_response_time_ms": 9.805917739868164,
+      "p95_response_time_ms": 8.655595779418945,
+      "requests_per_second": 75.45353163585186,
+      "test_duration": 1.5903828144073486
+    },
+    {
+      "endpoint": "/api/v1/performance/system/status",
+      "total_requests": 50,
+      "successful_requests": 50,
+      "failed_requests": 0,
+      "success_rate": 100.0,
+      "avg_response_time_ms": 4.310522079467773,
+      "min_response_time_ms": 1.8341541290283203,
+      "max_response_time_ms": 13.342142105102539,
+      "p95_response_time_ms": 11.455714702606201,
+      "requests_per_second": 47.27050110763189,
+      "test_duration": 1.0577421188354492
+    },
+    {
+      "endpoint": "/api/v1/performance/cache/stats",
+      "total_requests": 24,
+      "successful_requests": 24,
+      "failed_requests": 0,
+      "success_rate": 100.0,
+      "avg_response_time_ms": 3.31080953280131,
+      "min_response_time_ms": 1.5358924865722656,
+      "max_response_time_ms": 9.567975997924805,
+      "p95_response_time_ms": 9.298741817474365,
+      "requests_per_second": 28.623841690827135,
+      "test_duration": 0.8384618759155273
+    },
+    {
+      "endpoint": "/api/v1/users?page=1&size=10",
+      "total_requests": 72,
+      "successful_requests": 72,
+      "failed_requests": 0,
+      "success_rate": 100.0,
+      "avg_response_time_ms": 56.18411302566528,
+      "min_response_time_ms": 53.4520149230957,
+      "max_response_time_ms": 64.68892097473145,
+      "p95_response_time_ms": 62.682843208312995,
+      "requests_per_second": 37.88524601269524,
+      "test_duration": 1.9004759788513184
+    },
+    {
+      "endpoint": "/api/v1/performance/benchmark",
+      "total_requests": 10,
+      "successful_requests": 10,
+      "failed_requests": 0,
+      "success_rate": 100.0,
+      "avg_response_time_ms": 16.60442352294922,
+      "min_response_time_ms": 13.128995895385742,
+      "max_response_time_ms": 23.904085159301758,
+      "p95_response_time_ms": 24.772584438323975,
+      "requests_per_second": 16.92416514108703,
+      "test_duration": 0.5908710956573486
+    }
+  ],
+  "ai_test_results": [
+    {
+      "endpoint": "/api/v1/agents/chat",
+      "method": "POST",
+      "status_code": 200,
+      "response_time": 0.10777997970581055,
+      "success": true,
+      "content_length": 119
+    },
+    {
+      "endpoint": "/api/v1/agents/chat",
+      "method": "POST",
+      "status_code": 200,
+      "response_time": 0.10390996932983398,
+      "success": true,
+      "content_length": 119
+    },
+    {
+      "endpoint": "/api/v1/agents/chat",
+      "method": "POST",
+      "status_code": 200,
+      "response_time": 0.10322690010070801,
+      "success": true,
+      "content_length": 119
+    },
+    {
+      "endpoint": "/api/v1/agents/chat",
+      "method": "POST",
+      "status_code": 200,
+      "response_time": 0.1065831184387207,
+      "success": true,
+      "content_length": 119
+    },
+    {
+      "endpoint": "/api/v1/agents/chat",
+      "method": "POST",
+      "status_code": 200,
+      "response_time": 0.10576891899108887,
+      "success": true,
+      "content_length": 119
+    },
+    {
+      "endpoint": "/api/v1/agents/chat",
+      "method": "POST",
+      "status_code": 200,
+      "response_time": 0.10286116600036621,
+      "success": true,
+      "content_length": 119
+    },
+    {
+      "endpoint": "/api/v1/agents/chat",
+      "method": "POST",
+      "status_code": 200,
+      "response_time": 0.1058349609375,
+      "success": true,
+      "content_length": 119
+    },
+    {
+      "endpoint": "/api/v1/agents/chat",
+      "method": "POST",
+      "status_code": 200,
+      "response_time": 0.10231804847717285,
+      "success": true,
+      "content_length": 119
+    },
+    {
+      "endpoint": "/api/v1/agents/chat",
+      "method": "POST",
+      "status_code": 200,
+      "response_time": 0.10493206977844238,
+      "success": true,
+      "content_length": 119
+    },
+    {
+      "endpoint": "/api/v1/agents/chat",
+      "method": "POST",
+      "status_code": 200,
+      "response_time": 0.10398578643798828,
+      "success": true,
+      "content_length": 119
+    }
+  ]
+}

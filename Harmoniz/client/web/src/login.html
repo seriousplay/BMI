@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harmoniz - 登录</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            padding: 50px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-header i {
+            font-size: 64px;
+            color: #4f46e5;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .auth-header h2 {
+            margin: 20px 0 10px;
+            color: #1f2937;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+            display: block;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e5e7eb;
+            padding: 15px 20px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+            outline: none;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            background: #4f46e5;
+            border: none;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            transform: none;
+        }
+
+        .alert {
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .switch-auth {
+            margin-top: 30px;
+            color: #6b7280;
+        }
+
+        .switch-auth a {
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .switch-auth a:hover {
+            text-decoration: underline;
+        }
+
+        .register-card {
+            display: none;
+        }
+
+        .register-card.active {
+            display: block;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 576px) {
+            .auth-card {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Card -->
+    <div class="auth-card" id="login-card">
+        <div class="auth-header">
+            <i class="fas fa-balance-scale"></i>
+            <h2>欢迎回到 Harmoniz</h2>
+            <p class="text-muted">继续你的PERMA心理健康之旅</p>
+        </div>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label for="login-email">邮箱地址</label>
+                <input type="email" class="form-control" id="login-email" required placeholder="请输入邮箱地址">
+            </div>
+            <div class="form-group">
+                <label for="login-password">密码</label>
+                <input type="password" class="form-control" id="login-password" required placeholder="请输入密码">
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <span class="spinner-border spinner-border-sm me-2" id="login-spinner" style="display: none;"></span>
+                <span id="login-text">登录</span>
+            </button>
+        </form>
+
+        <div id="login-alert" class="alert" style="display: none;"></div>
+
+        <p class="switch-auth">
+            还没有账户？<a href="#" onclick="showRegister()">立即注册</a>
+        </p>
+    </div>
+
+    <!-- Register Card -->
+    <div class="auth-card register-card" id="register-card">
+        <div class="auth-header">
+            <i class="fas fa-user-plus"></i>
+            <h2>加入 Harmoniz</h2>
+            <p class="text-muted">开始追踪你的心理健康状态</p>
+        </div>
+
+        <form id="register-form">
+            <div class="form-group">
+                <label for="register-name">姓名</label>
+                <input type="text" class="form-control" id="register-name" required placeholder="请输入姓名">
+            </div>
+            <div class="form-group">
+                <label for="register-email">邮箱地址</label>
+                <input type="email" class="form-control" id="register-email" required placeholder="请输入邮箱地址">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="register-password">密码</label>
+                    <input type="password" class="form-control" id="register-password" required placeholder="至少6个字符" minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="register-confirm-password">确认密码</label>
+                    <input type="password" class="form-control" id="register-confirm-password" required placeholder="再次输入密码">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <span class="spinner-border spinner-border-sm me-2" id="register-spinner" style="display: none;"></span>
+                <span id="register-text">注册</span>
+            </button>
+        </form>
+
+        <div id="register-alert" class="alert" style="display: none;"></div>
+
+        <p class="switch-auth">
+            已有账户？<a href="#" onclick="showLogin()">立即登录</a>
+        </p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5001/api';
+
+        // Show/hide alerts
+        function showAlert(type, message, isRegister = false) {
+            const alertId = isRegister ? 'register-alert' : 'login-alert';
+            const alert = document.getElementById(alertId);
+            alert.className = `alert alert-${type}`;
+            alert.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>${message}`;
+            alert.style.display = 'block';
+            
+            // Auto-hide success messages
+            if (type === 'success') {
+                setTimeout(() => {
+                    alert.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // Show loading state
+        function showLoading(isRegister = false, show = true) {
+            const spinnerId = isRegister ? 'register-spinner' : 'login-spinner';
+            const textId = isRegister ? 'register-text' : 'login-text';
+            const formId = isRegister ? 'register-form' : 'login-form';
+            
+            const spinner = document.getElementById(spinnerId);
+            const text = document.getElementById(textId);
+            const form = document.getElementById(formId);
+            const button = form.querySelector('button[type="submit"]');
+            
+            if (show) {
+                spinner.style.display = 'inline-block';
+                text.textContent = isRegister ? '注册中...' : '登录中...';
+                button.disabled = true;
+            } else {
+                spinner.style.display = 'none';
+                text.textContent = isRegister ? '注册' : '登录';
+                button.disabled = false;
+            }
+        }
+
+        // API call helper
+        async function apiCall(endpoint, options = {}) {
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+
+                const text = await response.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    data = { message: text };
+                }
+
+                return { ok: response.ok, status: response.status, data };
+            } catch (error) {
+                return { ok: false, error: error.message };
+            }
+        }
+
+        // Switch between login and register
+        function showLogin() {
+            document.getElementById('login-card').style.display = 'block';
+            document.getElementById('register-card').style.display = 'none';
+        }
+
+        function showRegister() {
+            document.getElementById('login-card').style.display = 'none';
+            document.getElementById('register-card').style.display = 'block';
+        }
+
+        // Login form handler
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            if (!email || !password) {
+                showAlert('danger', '请填写完整的登录信息');
+                return;
+            }
+
+            showLoading(false, true);
+
+            try {
+                const result = await apiCall('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (result.ok && result.data.token) {
+                    // Store token
+                    localStorage.setItem('authToken', result.data.token);
+                    localStorage.setItem('currentUser', JSON.stringify(result.data.user));
+                    
+                    showAlert('success', `欢迎回来，${result.data.user.name}！正在跳转...`);
+                    
+                    // Redirect to app entry
+                    setTimeout(() => {
+                        window.location.href = './app-entry.html';
+                    }, 1500);
+                    
+                } else {
+                    showAlert('danger', result.data?.message || result.error || '登录失败，请检查邮箱和密码');
+                }
+            } catch (error) {
+                showAlert('danger', '连接服务器失败，请稍后重试');
+                console.error('Login error:', error);
+            } finally {
+                showLoading(false, false);
+            }
+        });
+
+        // Register form handler
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('register-name').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+
+            // Validation
+            if (!name || !email || !password || !confirmPassword) {
+                showAlert('danger', '请填写完整的注册信息', true);
+                return;
+            }
+
+            if (password.length < 6) {
+                showAlert('danger', '密码至少需要6个字符', true);
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showAlert('danger', '密码确认不匹配', true);
+                return;
+            }
+
+            showLoading(true, true);
+
+            try {
+                const result = await apiCall('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify({ name, email, password })
+                });
+
+                if (result.ok && result.data.token) {
+                    // Store token
+                    localStorage.setItem('authToken', result.data.token);
+                    localStorage.setItem('currentUser', JSON.stringify(result.data.user));
+                    
+                    showAlert('success', `注册成功！欢迎加入 Harmoniz，${result.data.user.name}！正在跳转...`, true);
+                    
+                    // Redirect to app entry
+                    setTimeout(() => {
+                        window.location.href = './app-entry.html';
+                    }, 2000);
+                    
+                } else {
+                    showAlert('danger', result.data?.message || result.error || '注册失败，请稍后重试', true);
+                }
+            } catch (error) {
+                showAlert('danger', '连接服务器失败，请稍后重试', true);
+                console.error('Register error:', error);
+            } finally {
+                showLoading(true, false);
+            }
+        });
+
+        // Check if already logged in
+        window.addEventListener('load', () => {
+            const token = localStorage.getItem('authToken');
+            if (token) {
+                showAlert('success', '检测到已登录状态，正在跳转...');
+                setTimeout(() => {
+                    window.location.href = './app-entry.html';
+                }, 1000);
+            }
+        });
+
+        // Add some demo data for testing
+        window.addEventListener('load', () => {
+            // Pre-fill with demo data for easy testing
+            document.getElementById('login-email').value = 'demo@harmoniz.com';
+            document.getElementById('login-password').value = '123456';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北冥智学 - 学习进展分析演示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .header .subtitle {
+            font-size: 1.2rem;
+            color: #718096;
+            margin-bottom: 20px;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #48bb78;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .feature {
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .feature:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .feature h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .feature p {
+            color: #718096;
+            line-height: 1.6;
+        }
+        
+        .services {
+            margin-bottom: 40px;
+        }
+        
+        .services h2 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+        
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .service {
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .service.running {
+            border-color: #48bb78;
+            background: #f0fff4;
+        }
+        
+        .service h4 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .service-url {
+            background: #f7fafc;
+            padding: 8px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #4a5568;
+            margin: 10px 0;
+        }
+        
+        .service-status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-running {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .demo-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+        
+        .demo-btn {
+            padding: 15px 30px;
+            background: #4299e1;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: background 0.3s ease;
+            display: inline-block;
+        }
+        
+        .demo-btn:hover {
+            background: #3182ce;
+        }
+        
+        .demo-btn.primary {
+            background: #48bb78;
+        }
+        
+        .demo-btn.primary:hover {
+            background: #38a169;
+        }
+        
+        .api-test {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .api-test h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+        
+        .test-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .test-btn {
+            padding: 10px 20px;
+            background: #4299e1;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .test-btn:hover {
+            background: #3182ce;
+        }
+        
+        .test-result {
+            background: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #e2e8f0;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .footer {
+            text-align: center;
+            color: #718096;
+            padding-top: 30px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .demo-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 北冥智学 - 学习进展分析</h1>
+            <p class="subtitle">AI赋能的个性化学习进展可视化系统</p>
+            <span class="status">✅ 系统运行中</span>
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">📊</div>
+                <h3>智能数据分析</h3>
+                <p>基于AI算法生成个性化学习数据，包含学科掌握度、学习趋势、知识图谱等多维度分析</p>
+            </div>
+            
+            <div class="feature">
+                <div class="feature-icon">🎯</div>
+                <h3>可视化图表</h3>
+                <p>采用ECharts技术栈，呈现雷达图、时间线图、知识关联图等丰富的可视化效果</p>
+            </div>
+            
+            <div class="feature">
+                <div class="feature-icon">🌳</div>
+                <h3>技能成长树</h3>
+                <p>游戏化的技能树界面，清晰展示学习路径和成就解锁进度</p>
+            </div>
+            
+            <div class="feature">
+                <div class="feature-icon">💡</div>
+                <h3>个性化建议</h3>
+                <p>基于学习数据提供精准的学习建议和改进方向</p>
+            </div>
+        </div>
+        
+        <div class="services">
+            <h2>🛠️ 系统服务状态</h2>
+            <div class="service-grid">
+                <div class="service running">
+                    <h4>📊 学习进展分析服务</h4>
+                    <div class="service-url">http://localhost:8010</div>
+                    <span class="service-status status-running">运行中</span>
+                </div>
+                
+                <div class="service running">
+                    <h4>🎨 前端可视化界面</h4>
+                    <div class="service-url">http://localhost:5173</div>
+                    <span class="service-status status-running">运行中</span>
+                </div>
+                
+                <div class="service running">
+                    <h4>🕸️ 知识图谱API</h4>
+                    <div class="service-url">/learning/knowledge-map</div>
+                    <span class="service-status status-running">运行中</span>
+                </div>
+                
+                <div class="service running">
+                    <h4>📈 进度统计API</h4>
+                    <div class="service-url">/learning/progress</div>
+                    <span class="service-status status-running">运行中</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="demo-buttons">
+            <a href="http://localhost:5173" class="demo-btn primary">🎯 访问完整前端界面</a>
+            <a href="http://localhost:8010/demo" class="demo-btn">📊 API演示页面</a>
+            <a href="http://localhost:8010" class="demo-btn">🔧 后端服务文档</a>
+        </div>
+        
+        <div class="api-test">
+            <h3>🧪 API接口测试</h3>
+            <div class="test-buttons">
+                <button class="test-btn" onclick="testLoginAPI()">测试登录API</button>
+                <button class="test-btn" onclick="testProgressAPI()">测试学习进展API</button>
+                <button class="test-btn" onclick="testKnowledgeAPI()">测试知识图谱API</button>
+                <button class="test-btn" onclick="clearResults()">清空结果</button>
+            </div>
+            <div id="testResult" class="test-result">
+                点击上方按钮测试API接口...
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>🚀 北冥智学 - 让每个孩子在AI赋能下，实现从鲲到鹏的蜕变</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">
+                技术栈: Vue.js 3 + TypeScript + FastAPI + ECharts + Python
+            </p>
+        </div>
+    </div>
+
+    <script>
+        async function testLoginAPI() {
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.textContent = '🔄 正在测试登录API...';
+            
+            try {
+                const response = await fetch('http://localhost:8010/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'student@bmi.demo',
+                        password: 'demo123'
+                    })
+                });
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+<strong>✅ 登录API测试成功</strong>
+
+🔐 认证信息:
+- Access Token: ${data.access_token}
+- Token Type: ${data.token_type}
+- 有效期: ${data.expires_in}秒 (${Math.round(data.expires_in / 3600)}小时)
+- 消息: ${data.message}
+
+👤 用户信息:
+- ID: ${data.user.id}
+- Username: ${data.user.username}
+- 邮箱: ${data.user.email}
+- 姓名: ${data.user.name}
+- 角色: ${data.user.role}
+- 年级: ${data.user.grade}
+- 学校: ${data.user.school}
+- 头像: ${data.user.avatar}
+- 注册时间: ${data.user.created_at}
+
+📋 API详情:
+- 请求方法: POST /auth/login
+- 请求体: {"username": "student@bmi.demo", "password": "demo123"}
+- 响应状态: ${response.status} ${response.statusText}
+                `;
+            } catch (error) {
+                resultDiv.textContent = `❌ 登录API测试失败: ${error.message}`;
+            }
+        }
+
+        async function testProgressAPI() {
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.textContent = '🔄 正在测试学习进展API...';
+            
+            try {
+                const response = await fetch('http://localhost:8010/learning/progress/demo_showcase_student');
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+<strong>✅ 学习进展API测试成功</strong>
+
+📊 基础统计:
+- 当前掌握度: ${(data.progress_data.statistics.current_level * 100).toFixed(1)}%
+- 总对话次数: ${data.progress_data.statistics.total_conversations}
+- 学习连续天数: ${data.progress_data.statistics.learning_streak}天
+- 进步速度: ${(data.progress_data.statistics.improvement_rate * 100).toFixed(1)}%
+
+🎯 优势学科: ${data.progress_data.statistics.strong_subjects.join(', ')}
+📚 需改进领域: ${data.progress_data.statistics.areas_for_improvement.join(', ')}
+
+📈 学科雷达数据 (${data.progress_data.subjects_radar.length}个学科):
+${data.progress_data.subjects_radar.map(subject => 
+    `- ${subject.subject}: ${(subject.level * 100).toFixed(0)}%`
+).join('\n')}
+
+⏰ 时间线数据 (${data.progress_data.timeline.length}个月):
+${data.progress_data.timeline.map(timeline => 
+    `- ${timeline.date}: 掌握度${(timeline.average_level * 100).toFixed(0)}%, ${timeline.session_count}次会话`
+).join('\n')}
+
+🌳 技能树 (${data.progress_data.skill_tree.subjects.length}个主科目):
+${data.progress_data.skill_tree.subjects.map(subject => 
+    `- ${subject.name}: ${subject.children.length}个分支`
+).join('\n')}
+                `;
+            } catch (error) {
+                resultDiv.textContent = `❌ API测试失败: ${error.message}`;
+            }
+        }
+        
+        async function testKnowledgeAPI() {
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.textContent = '🔄 正在测试知识图谱API...';
+            
+            try {
+                const response = await fetch('http://localhost:8010/learning/knowledge-map/demo_showcase_student');
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+<strong>✅ 知识图谱API测试成功</strong>
+
+🕸️ 图谱统计:
+- 知识节点总数: ${data.knowledge_map.nodes.length}
+- 连接关系数: ${data.knowledge_map.edges.length}
+- 学科分类: ${data.knowledge_map.categories.join(', ')}
+
+📊 知识节点详情:
+${data.knowledge_map.nodes.map(node => 
+    `- ${node.name} (${node.category}): ${node.value}%`
+).join('\n')}
+
+🔗 知识关联:
+${data.knowledge_map.edges.map(edge => 
+    `- ${edge.source} → ${edge.target}`
+).join('\n')}
+
+🎨 可视化配置:
+- 节点大小范围: ${Math.min(...data.knowledge_map.nodes.map(n => n.symbolSize))} - ${Math.max(...data.knowledge_map.nodes.map(n => n.symbolSize))}
+- 掌握度范围: ${Math.min(...data.knowledge_map.nodes.map(n => n.value))}% - ${Math.max(...data.knowledge_map.nodes.map(n => n.value))}%
+                `;
+            } catch (error) {
+                resultDiv.textContent = `❌ API测试失败: ${error.message}`;
+            }
+        }
+        
+        function clearResults() {
+            document.getElementById('testResult').textContent = '结果已清空，请重新测试...';
+        }
+        
+        // 页面加载时检查服务状态
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch('http://localhost:8010/');
+                if (response.ok) {
+                    console.log('✅ 后端服务运行正常');
+                }
+            } catch (error) {
+                console.log('❌ 后端服务连接失败:', error);
+            }
+        });
+    </script>
+</body>
+</html>

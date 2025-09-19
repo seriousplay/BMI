@@ -1,0 +1,421 @@
+{
+  "timestamp": "2025-09-12T19:14:56.333031",
+  "tests": {
+    "困惑学生场景": [
+      {
+        "provider": "qwen-max",
+        "status": "success",
+        "response_time": 8e-05,
+        "response": {
+          "content": "🎨 通义千问API调用失败: No module named 'requests'\n\n💡 建议：你可以试着画个图来帮助理解！",
+          "metadata": {
+            "generation_method": "llm",
+            "analysis": {
+              "intent": "asking_definition",
+              "emotional_state": "neutral",
+              "knowledge_level": 0.5,
+              "confusion_indicators": [],
+              "confidence": 0.7
+            },
+            "emotional_tone": "curious",
+            "confidence_score": 0.7
+          }
+        },
+        "test_message": "什么是二次函数？我不太理解",
+        "context": {
+          "subject": "数学",
+          "topic": "二次函数",
+          "level": 0.5,
+          "emotional_state": "curious"
+        }
+      },
+      {
+        "provider": "deepseek-chat",
+        "status": "success",
+        "response_time": 0.000236,
+        "response": {
+          "content": "🎨 DeepSeek API调用失败: No module named 'requests'\n\n💡 建议：你可以试着画个图来帮助理解！",
+          "metadata": {
+            "generation_method": "llm",
+            "analysis": {
+              "intent": "asking_definition",
+              "emotional_state": "neutral",
+              "knowledge_level": 0.5,
+              "confusion_indicators": [],
+              "confidence": 0.7
+            },
+            "emotional_tone": "curious",
+            "confidence_score": 0.7
+          }
+        },
+        "test_message": "什么是二次函数？我不太理解",
+        "context": {
+          "subject": "数学",
+          "topic": "二次函数",
+          "level": 0.5,
+          "emotional_state": "curious"
+        }
+      },
+      {
+        "provider": "mock",
+        "status": "success",
+        "response_time": 0.000104,
+        "response": {
+          "content": "🎨 很好的问题！让我用一种特别的方式帮你理解二次函数。\n\n不过在我解释之前，我想先了解一下你的想法：当你听到\"二次函数\"这个词时，你脑海中会出现什么画面或想法？\n\n这样我就能从你已有的理解出发，帮你建立更清晰的概念！\n\n💡 建议：你可以试着画个图来帮助理解！",
+          "metadata": {
+            "generation_method": "llm",
+            "analysis": {
+              "intent": "asking_definition",
+              "emotional_state": "neutral",
+              "knowledge_level": 0.5,
+              "confusion_indicators": [],
+              "confidence": 0.7
+            },
+            "emotional_tone": "curious",
+            "confidence_score": 0.7
+          }
+        },
+        "test_message": "什么是二次函数？我不太理解",
+        "context": {
+          "subject": "数学",
+          "topic": "二次函数",
+          "level": 0.5,
+          "emotional_state": "curious"
+        }
+      }
+    ],
+    "自信学生挑战": [
+      {
+        "provider": "qwen-max",
+        "status": "success",
+        "response_time": 0.000173,
+        "response": {
+          "content": "🎨 通义千问API调用失败: No module named 'requests'\n\n💡 建议：你可以试着画个图来帮助理解！",
+          "metadata": {
+            "generation_method": "llm",
+            "analysis": {
+              "intent": "general_response",
+              "emotional_state": "confident",
+              "knowledge_level": 0.5,
+              "confusion_indicators": [],
+              "confidence": 0.7
+            },
+            "emotional_tone": "curious",
+            "confidence_score": 0.7
+          }
+        },
+        "test_message": "二次函数我已经懂了，能给我些更难的问题吗？",
+        "context": {
+          "subject": "数学",
+          "topic": "二次函数",
+          "level": 0.5,
+          "emotional_state": "curious"
+        }
+      },
+      {
+        "provider": "deepseek-chat",
+        "status": "success",
+        "response_time": 0.000246,
+        "response": {
+          "content": "🎨 DeepSeek API调用失败: No module named 'requests'\n\n💡 建议：你可以试着画个图来帮助理解！",
+          "metadata": {
+            "generation_method": "llm",
+            "analysis": {
+              "intent": "general_response",
+              "emotional_state": "confident",
+              "knowledge_level": 0.5,
+              "confusion_indicators": [],
+              "confidence": 0.7
+            },
+            "emotional_tone": "curious",
+            "confidence_score": 0.7
+          }
+        },
+        "test_message": "二次函数我已经懂了，能给我些更难的问题吗？",
+        "context": {
+          "subject": "数学",
+          "topic": "二次函数",
+          "level": 0.5,
+          "emotional_state": "curious"
+        }
+      },
+      {
+        "provider": "mock",
+        "status": "success",
+        "response_time": 4.6e-05,
+        "response": {
+          "content": "🎨 我注意到你现在confident，这很正常！学习本来就是一个充满挑战的过程。\n\n让我们换个角度来看这个问题。你能告诉我，在我们讨论二次函数的过程中，有哪些地方你觉得是明确的？\n\n从你已经掌握的部分开始，我们一步步建立理解。\n\n💡 建议：你可以试着画个图来帮助理解！",
+          "metadata": {
+            "generation_method": "llm",
+            "analysis": {
+              "intent": "general_response",
+              "emotional_state": "confident",
+              "knowledge_level": 0.5,
+              "confusion_indicators": [],
+              "confidence": 0.7
+            },
+            "emotional_tone": "curious",
+            "confidence_score": 0.7
+          }
+        },
+        "test_message": "二次函数我已经懂了，能给我些更难的问题吗？",
+        "context": {
+          "subject": "数学",
+          "topic": "二次函数",
+          "level": 0.5,
+          "emotional_state": "curious"
+        }
+      }
+    ],
+    "具体问题求解": [
+      {
+        "provider": "qwen-max",
+        "status": "success",
+        "response_time": 0.000189,
+        "response": {
+          "content": "🎨 通义千问API调用失败: No module named 'requests'\n\n💡 建议：你可以试着画个图来帮助理解！",
+          "metadata": {
+            "generation_method": "llm",
+            "analysis": {
+              "intent": "asking_definition",
+              "emotional_state": "neutral",
+              "knowledge_level": 0.5,
+              "confusion_indicators": [],
+              "confidence": 0.7
+            },
+            "emotional_tone": "curious",
+            "confidence_score": 0.7
+          }
+        },
+        "test_message": "怎么求解方程 x² - 4x + 3 = 0？",
+        "context": {
+          "subject": "数学",
+          "topic": "二次函数",
+          "level": 0.5,
+          "emotional_state": "curious"
+        }
+      },
+      {
+        "provider": "deepseek-chat",
+        "status": "success",
+        "response_time": 0.000146,
+        "response": {
+          "content": "🎨 DeepSeek API调用失败: No module named 'requests'\n\n💡 建议：你可以试着画个图来帮助理解！",
+          "metadata": {
+            "generation_method": "llm",
+            "analysis": {
+              "intent": "asking_definition",
+              "emotional_state": "neutral",
+              "knowledge_level": 0.5,
+              "confusion_indicators": [],
+              "confidence": 0.7
+            },
+            "emotional_tone": "curious",
+            "confidence_score": 0.7
+          }
+        },
+        "test_message": "怎么求解方程 x² - 4x + 3 = 0？",
+        "context": {
+          "subject": "数学",
+          "topic": "二次函数",
+          "level": 0.5,
+          "emotional_state": "curious"
+        }
+      },
+      {
+        "provider": "mock",
+        "status": "success",
+        "response_time": 5.8e-05,
+        "response": {
+          "content": "🎨 很好的问题！让我用一种特别的方式帮你理解二次函数。\n\n不过在我解释之前，我想先了解一下你的想法：当你听到\"二次函数\"这个词时，你脑海中会出现什么画面或想法？\n\n这样我就能从你已有的理解出发，帮你建立更清晰的概念！\n\n💡 建议：你可以试着画个图来帮助理解！",
+          "metadata": {
+            "generation_method": "llm",
+            "analysis": {
+              "intent": "asking_definition",
+              "emotional_state": "neutral",
+              "knowledge_level": 0.5,
+              "confusion_indicators": [],
+              "confidence": 0.7
+            },
+            "emotional_tone": "curious",
+            "confidence_score": 0.7
+          }
+        },
+        "test_message": "怎么求解方程 x² - 4x + 3 = 0？",
+        "context": {
+          "subject": "数学",
+          "topic": "二次函数",
+          "level": 0.5,
+          "emotional_state": "curious"
+        }
+      }
+    ],
+    "概念深化": [
+      {
+        "provider": "qwen-max",
+        "status": "success",
+        "response_time": 0.000236,
+        "response": {
+          "content": "🎨 通义千问API调用失败: No module named 'requests'\n\n💡 建议：你可以试着画个图来帮助理解！",
+          "metadata": {
+            "generation_method": "llm",
+            "analysis": {
+              "intent": "asking_definition",
+              "emotional_state": "neutral",
+              "knowledge_level": 0.5,
+              "confusion_indicators": [],
+              "confidence": 0.7
+            },
+            "emotional_tone": "curious",
+            "confidence_score": 0.7
+          }
+        },
+        "test_message": "二次函数的顶点公式是怎么推导出来的？",
+        "context": {
+          "subject": "数学",
+          "topic": "二次函数",
+          "level": 0.5,
+          "emotional_state": "curious"
+        }
+      },
+      {
+        "provider": "deepseek-chat",
+        "status": "success",
+        "response_time": 0.000403,
+        "response": {
+          "content": "🎨 DeepSeek API调用失败: No module named 'requests'\n\n💡 建议：你可以试着画个图来帮助理解！",
+          "metadata": {
+            "generation_method": "llm",
+            "analysis": {
+              "intent": "asking_definition",
+              "emotional_state": "neutral",
+              "knowledge_level": 0.5,
+              "confusion_indicators": [],
+              "confidence": 0.7
+            },
+            "emotional_tone": "curious",
+            "confidence_score": 0.7
+          }
+        },
+        "test_message": "二次函数的顶点公式是怎么推导出来的？",
+        "context": {
+          "subject": "数学",
+          "topic": "二次函数",
+          "level": 0.5,
+          "emotional_state": "curious"
+        }
+      },
+      {
+        "provider": "mock",
+        "status": "success",
+        "response_time": 0.000233,
+        "response": {
+          "content": "🎨 很好的问题！让我用一种特别的方式帮你理解二次函数。\n\n不过在我解释之前，我想先了解一下你的想法：当你听到\"二次函数\"这个词时，你脑海中会出现什么画面或想法？\n\n这样我就能从你已有的理解出发，帮你建立更清晰的概念！\n\n💡 建议：你可以试着画个图来帮助理解！",
+          "metadata": {
+            "generation_method": "llm",
+            "analysis": {
+              "intent": "asking_definition",
+              "emotional_state": "neutral",
+              "knowledge_level": 0.5,
+              "confusion_indicators": [],
+              "confidence": 0.7
+            },
+            "emotional_tone": "curious",
+            "confidence_score": 0.7
+          }
+        },
+        "test_message": "二次函数的顶点公式是怎么推导出来的？",
+        "context": {
+          "subject": "数学",
+          "topic": "二次函数",
+          "level": 0.5,
+          "emotional_state": "curious"
+        }
+      }
+    ],
+    "实际应用": [
+      {
+        "provider": "qwen-max",
+        "status": "success",
+        "response_time": 0.000257,
+        "response": {
+          "content": "🎨 通义千问API调用失败: No module named 'requests'\n\n💡 建议：你可以试着画个图来帮助理解！",
+          "metadata": {
+            "generation_method": "llm",
+            "analysis": {
+              "intent": "general_response",
+              "emotional_state": "neutral",
+              "knowledge_level": 0.5,
+              "confusion_indicators": [],
+              "confidence": 0.7
+            },
+            "emotional_tone": "curious",
+            "confidence_score": 0.7
+          }
+        },
+        "test_message": "二次函数在现实生活中有什么应用？",
+        "context": {
+          "subject": "数学",
+          "topic": "二次函数",
+          "level": 0.5,
+          "emotional_state": "curious"
+        }
+      },
+      {
+        "provider": "deepseek-chat",
+        "status": "success",
+        "response_time": 0.000722,
+        "response": {
+          "content": "🎨 DeepSeek API调用失败: No module named 'requests'\n\n💡 建议：你可以试着画个图来帮助理解！",
+          "metadata": {
+            "generation_method": "llm",
+            "analysis": {
+              "intent": "general_response",
+              "emotional_state": "neutral",
+              "knowledge_level": 0.5,
+              "confusion_indicators": [],
+              "confidence": 0.7
+            },
+            "emotional_tone": "curious",
+            "confidence_score": 0.7
+          }
+        },
+        "test_message": "二次函数在现实生活中有什么应用？",
+        "context": {
+          "subject": "数学",
+          "topic": "二次函数",
+          "level": 0.5,
+          "emotional_state": "curious"
+        }
+      },
+      {
+        "provider": "mock",
+        "status": "success",
+        "response_time": 0.000195,
+        "response": {
+          "content": "🎨 我注意到你现在neutral，这很正常！学习本来就是一个充满挑战的过程。\n\n让我们换个角度来看这个问题。你能告诉我，在我们讨论二次函数的过程中，有哪些地方你觉得是明确的？\n\n从你已经掌握的部分开始，我们一步步建立理解。\n\n💡 建议：你可以试着画个图来帮助理解！",
+          "metadata": {
+            "generation_method": "llm",
+            "analysis": {
+              "intent": "general_response",
+              "emotional_state": "neutral",
+              "knowledge_level": 0.5,
+              "confusion_indicators": [],
+              "confidence": 0.7
+            },
+            "emotional_tone": "curious",
+            "confidence_score": 0.7
+          }
+        },
+        "test_message": "二次函数在现实生活中有什么应用？",
+        "context": {
+          "subject": "数学",
+          "topic": "二次函数",
+          "level": 0.5,
+          "emotional_state": "curious"
+        }
+      }
+    ]
+  },
+  "summary": {}
+}

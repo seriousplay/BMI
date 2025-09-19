@@ -1,0 +1,55 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/heyiqing/LLM/BMI"],
+      "env": {}
+    },
+    "brave-search": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-brave-search"],
+      "env": {
+        "BRAVE_API_KEY": "your-brave-api-key-here"
+      }
+    },
+    "github": {
+      "command": "npx", 
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "your-github-token-here"
+      }
+    },
+    "postgres": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres"],
+      "env": {
+        "POSTGRES_CONNECTION_STRING": "postgresql://user:password@localhost:5432/beiming_dev"
+      }
+    }
+  },
+  "tools": {
+    "enabled": [
+      "filesystem",
+      "brave-search", 
+      "github",
+      "postgres"
+    ],
+    "permissions": {
+      "filesystem": {
+        "read": true,
+        "write": true,
+        "allowedPaths": [
+          "/Users/heyiqing/LLM/BMI/app",
+          "/Users/heyiqing/LLM/BMI/agents", 
+          "/Users/heyiqing/LLM/BMI/tests",
+          "/Users/heyiqing/LLM/BMI/docs"
+        ]
+      },
+      "postgres": {
+        "read": true,
+        "write": false,
+        "allowedDatabases": ["beiming_dev", "beiming_test"]
+      }
+    }
+  }
+}

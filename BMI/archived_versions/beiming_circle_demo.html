@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北冥智学 - 圆与扇形Demo课程</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #4facfe 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .demo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .demo-nav {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(255, 255, 255, 0.9);
+            color: #1e3c72;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .learning-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: none;
+        }
+
+        .learning-panel.active {
+            display: block;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ai-assistant {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 350px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            z-index: 1000;
+        }
+
+        .ai-avatar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .ai-avatar img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .lesson-content h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            position: relative;
+        }
+
+        .lesson-content h2::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, #4facfe, #764ba2);
+            border-radius: 2px;
+        }
+
+        .interactive-canvas {
+            background: #f8f9fa;
+            border: 2px dashed #4facfe;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin: 20px 0;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .interactive-canvas:hover {
+            background: #e3f2fd;
+            border-color: #1e3c72;
+        }
+
+        .task-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 15px 0;
+        }
+
+        .task-card h3 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .achievement-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            color: #333;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin: 5px;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .bilingual-toggle {
+            float: right;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #4facfe, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .formula-display {
+            background: #f0f8ff;
+            border: 2px solid #4facfe;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.5em;
+            margin: 20px 0;
+            font-family: 'Times New Roman', serif;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            position: relative;
+        }
+
+        .step::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: -50%;
+            width: 100%;
+            height: 2px;
+            background: #ddd;
+            z-index: -1;
+        }
+
+        .step:last-child::after {
+            display: none;
+        }
+
+        .step.completed {
+            color: #4facfe;
+            font-weight: bold;
+        }
+
+        .step.completed::after {
+            background: #4facfe;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+        }
+
+        .chat-input button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #4facfe, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .real-world-examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .example-card {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .example-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .difficulty-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .difficulty-btn {
+            padding: 8px 20px;
+            border: 2px solid #4facfe;
+            background: transparent;
+            color: #4facfe;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .difficulty-btn.active {
+            background: #4facfe;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="header">
+            <h1>🐋 北冥智学 Demo</h1>
+            <p>第四单元：圆与扇形 - 智能化学习体验</p>
+        </div>
+
+        <div class="demo-nav">
+            <button class="nav-btn active" onclick="showPanel('welcome')">课程概览</button>
+            <button class="nav-btn" onclick="showPanel('recognition')">圆的认识</button>
+            <button class="nav-btn" onclick="showPanel('drawing')">圆规画圆</button>
+            <button class="nav-btn" onclick="showPanel('properties')">圆的性质</button>
+            <button class="nav-btn" onclick="showPanel('calculation')">计算实践</button>
+            <button class="nav-btn" onclick="showPanel('assessment')">AI评估</button>
+        </div>
+
+        <!-- 课程概览面板 -->
+        <div id="welcome" class="learning-panel active">
+            <div class="lesson-content">
+                <h2>🎯 学习目标 & 个性化路径
+                    <button class="bilingual-toggle" onclick="toggleLanguage()">中/EN</button>
+                </h2>
+                
+                <div class="step-indicator">
+                    <div class="step completed">认识圆形</div>
+                    <div class="step">画圆工具</div>
+                    <div class="step">对称性质</div>
+                    <div class="step">周长面积</div>
+                    <div class="step">扇形应用</div>
+                </div>
+
+                <div class="task-card">
+                    <h3>🎮 本节挑战</h3>
+                    <p>通过AI辅导，掌握圆的基本概念，学会使用圆规画圆，理解圆的对称性，并能进行周长和面积的计算。</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 20%"></div>
+                    </div>
+                    <p>当前进度: 20% | 预计用时: 45分钟</p>
+                </div>
+
+                <div class="real-world-examples">
+                    <div class="example-card" onclick="showRealExample('ferris-wheel')">
+                        <h4>🎡 摩天轮</h4>
+                        <p>探索圆形在游乐设施中的应用</p>
+                    </div>
+                    <div class="example-card" onclick="showRealExample('pizza')">
+                        <h4>🍕 披萨切片</h4>
+                        <p>生活中的扇形计算</p>
+                    </div>
+                    <div class="example-card" onclick="showRealExample('wheel')">
+                        <h4>🚲 自行车轮</h4>
+                        <p>圆的对称性与实用性</p>
+                    </div>
+                </div>
+
+                <div class="achievement-badge">🏆 几何新手</div>
+                <div class="achievement-badge">🎯 专注达人</div>
+                <div class="achievement-badge">🌟 今日之星</div>
+            </div>
+        </div>
+
+        <!-- 圆的认识面板 -->
+        <div id="recognition" class="learning-panel">
+            <div class="lesson-content">
+                <h2>🔍 圆的认识 - AI引导探索</h2>
+                
+                <div class="difficulty-selector">
+                    <button class="difficulty-btn active">基础版</button>
+                    <button class="difficulty-btn">进阶版</button>
+                    <button class="difficulty-btn">挑战版</button>
+                </div>
+
+                <div class="interactive-canvas" onclick="startCircleIdentification()">
+                    <div>
+                        <h3>📸 拍照识圆</h3>
+                        <p>请拍摄或上传包含圆形物体的图片</p>
+                        <p style="font-size: 0.9em; color: #666; margin-top: 10px;">
+                            AI将自动识别图片中的圆形，并引导你思考圆的特征
+                        </p>
+                    </div>
+                </div>
+
+                <div class="task-card">
+                    <h3>🤔 苏格拉底式引导</h3>
+                    <p><strong>小鲲：</strong>"我在图片中发现了3个圆形物体！你觉得它们有什么共同特征吗？"</p>
+                    <div style="margin: 15px 0;">
+                        <input type="text" placeholder="尝试描述圆的特征..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd;">
+                    </div>
+                    <p style="font-size: 0.9em; color: #fff; opacity: 0.8;">
+                        提示：思考一下，圆形物体的边界有什么特殊性质？
+                    </p>
+                </div>
+
+                <div class="formula-display" id="circle-definition" style="display: none;">
+                    <strong>圆的定义：</strong><br>
+                    到定点距离相等的所有点的集合叫做圆<br>
+                    <em style="font-size: 0.8em;">Circle: A set of all points equidistant from a fixed center point</em>
+                </div>
+            </div>
+        </div>
+
+        <!-- 圆规画圆面板 -->
+        <div id="drawing" class="learning-panel">
+            <div class="lesson-content">
+                <h2>📐 圆规画圆 - 虚拟操作体验</h2>
+
+                <div class="interactive-canvas" onclick="startVirtualDrawing()">
+                    <div>
+                        <h3>✏️ 虚拟圆规</h3>
+                        <p>点击开始虚拟圆规操作</p>
+                        <p style="font-size: 0.9em; color: #666;">
+                            学会正确的圆规使用方法，理解圆心和半径的概念
+                        </p>
+                    </div>
+                </div>
+
+                <div class="task-card">
+                    <h3>🎯 分步指导</h3>
+                    <div class="step-indicator" style="flex-direction: column; align-items: flex-start;">
+                        <div class="step completed" style="margin: 5px 0;">1. 确定圆心位置 ✓</div>
+                        <div class="step" style="margin: 5px 0;">2. 设定半径长度</div>
+                        <div class="step" style="margin: 5px 0;">3. 固定针尖，旋转铅笔</div>
+                        <div class="step" style="margin: 5px 0;">4. 完成完整圆形</div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                    <div>
+                        <h4>📝 任务1：基础画圆</h4>
+                        <p>画一个半径为3cm的圆</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4>📝 任务2：挑战画圆</h4>
+                        <p>画一个直径为5cm的圆</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 圆的性质面板 -->
+        <div id="properties" class="learning-panel">
+            <div class="lesson-content">
+                <h2>🔄 圆的对称性 - 动态探索</h2>
+
+                <div class="interactive-canvas" onclick="exploreSymmetry()">
+                    <div>
+                        <h3>🪞 对称轴探索</h3>
+                        <p>拖拽直线，发现圆的对称轴特征</p>
+                    </div>
+                </div>
+
+                <div class="formula-display">
+                    <strong>重要发现：</strong><br>
+                    圆有<span style="color: #4facfe; font-size: 1.2em;">无数条</span>对称轴<br>
+                    所有对称轴都经过<span style="color: #764ba2; font-size: 1.2em;">圆心</span>
+                </div>
+
+                <div class="task-card">
+                    <h3>🧮 公式推导</h3>
+                    <div id="formula-derivation">
+                        <p><strong>直径与半径的关系：</strong></p>
+                        <div class="formula-display">
+                            d = 2r <br>
+                            <em style="font-size: 0.8em;">diameter = 2 × radius</em>
+                        </div>
+                        <p style="margin: 10px 0;">
+                            <strong>小鲲：</strong>"为什么直径是半径的2倍呢？让我们一起推导！"
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 计算实践面板 -->
+        <div id="calculation" class="learning-panel">
+            <div class="lesson-content">
+                <h2>🧮 周长与面积 - 智能计算</h2>
+
+                <div class="real-world-examples">
+                    <div class="example-card" onclick="calculatePizza()">
+                        <h4>🍕 披萨问题</h4>
+                        <p>半径15cm的披萨，周长多少？</p>
+                    </div>
+                    <div class="example-card" onclick="calculateGarden()">
+                        <h4>🌸 花园设计</h4>
+                        <p>直径20m的圆形花园，面积多大？</p>
+                    </div>
+                    <div class="example-card" onclick="calculateWheel()">
+                        <h4>🎡 摩天轮</h4>
+                        <p>扇形座舱的弧长计算</p>
+                    </div>
+                </div>
+
+                <div class="task-card">
+                    <h3>📋 智能习题生成</h3>
+                    <div id="adaptive-problems">
+                        <p><strong>基于你的学习情况，AI为你生成了个性化题目：</strong></p>
+                        <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; margin: 10px 0;">
+                            <p><strong>问题1：</strong>一个圆的半径是6cm，它的周长是多少？</p>
+                            <input type="text" placeholder="请输入答案..." style="width: 100%; margin: 10px 0; padding: 8px; border-radius: 5px;">
+                            <button style="padding: 8px 16px; background: rgba(255,255,255,0.9); border: none; border-radius: 5px;">提交答案</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="formula-display">
+                    <strong>核心公式：</strong><br>
+                    周长: C = 2πr = πd<br>
+                    面积: S = πr²<br>
+                    <em style="font-size: 0.8em;">Circumference = 2πr, Area = πr²</em>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI评估面板 -->
+        <div id="assessment" class="learning-panel">
+            <div class="lesson-content">
+                <h2>🎓 学习评估 - AI智能分析</h2>
+
+                <div class="task-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <h3>📊 本节课学习报告</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                        <div>
+                            <p><strong>学习时长：</strong> 32分钟</p>
+                            <p><strong>专注度：</strong> 85% ⭐⭐⭐⭐</p>
+                            <p><strong>互动次数：</strong> 12次</p>
+                        </div>
+                        <div>
+                            <p><strong>正确率：</strong> 90% 🎯</p>
+                            <p><strong>完成度：</strong> 100% ✅</p>
+                            <p><strong>难度适配：</strong> 匹配良好</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4>💪 已掌握技能</h4>
+                        <div class="achievement-badge">圆的定义 ✓</div>
+                        <div class="achievement-badge">圆规使用 ✓</div>
+                        <div class="achievement-badge">对称性质 ✓</div>
+                        <div class="achievement-badge">基础计算 ✓</div>
+                    </div>
+                    <div>
+                        <h4>🎯 建议强化</h4>
+                        <p style="padding: 10px; background: #fff3cd; border-radius: 8px; margin: 10px 0;">
+                            <strong>扇形弧长：</strong> 可以多练习几道相关题目
+                        </p>
+                        <p style="padding: 10px; background: #d1ecf1; border-radius: 8px;">
+                            <strong>实际应用：</strong> 建议完成课后实践项目
+                        </p>
+                    </div>
+                </div>
+
+                <div class="task-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h3>📈 下节课预告</h3>
+                    <p>基于你的学习表现，AI推荐下节课重点：</p>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        <li>立体几何中的圆柱体</li>
+                        <li>圆与直线的位置关系</li>
+                        <li>扇形在实际生活中的应用</li>
+                    </ul>
+                </div>
+
+                <div class="real-world-examples">
+                    <div class="example-card">
+                        <h4>🏠 课后作业</h4>
+                        <p>15分钟 | 个性化生成</p>
+                    </div>
+                    <div class="example-card">
+                        <h4>🎮 趣味挑战</h4>
+                        <p>设计你的圆形花园</p>
+                    </div>
+                    <div class="example-card">
+                        <h4>📚 拓展阅读</h4>
+                        <p>圆周率π的历史</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI助手 -->
+        <div class="ai-assistant">
+            <div class="ai-avatar">
+                <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">🐋</div>
+                <div>
+                    <strong>AI小鲲</strong>
+                    <br><span style="font-size: 0.8em; color: #666;">你的专属学习伙伴</span>
+                </div>
+            </div>
+            <div id="ai-message" style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 15px; font-size: 0.9em;">
+                你好！我是小鲲，今天我们一起探索圆的奥秘吧！有任何问题都可以随时问我哦~ 🎵
+            </div>
+            <div class="chat-input">
+                <input type="text" placeholder="有问题随时问我..." id="user-input">
+                <button onclick="sendMessage()">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPanel = 'welcome';
+        let isEnglish = false;
+
+        function showPanel(panelId) {
+            // 隐藏所有面板
+            document.querySelectorAll('.learning-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            
+            // 移除所有按钮的active状态
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // 显示目标面板
+            document.getElementById(panelId).classList.add('active');
+            
+            // 激活对应按钮
+            event.target.classList.add('active');
+            
+            currentPanel = panelId;
+            updateAIMessage(panelId);
+            
+            // 如果当前是英文模式，更新面板内容
+            if (isEnglish) {
+                setTimeout(() => updateContentLanguage(), 100);
+            }
+        }
+
+        function updateAIMessage(panelId) {
+            const messages = {
+                welcome: {
+                    zh: "欢迎来到圆与扇形的学习之旅！我会根据你的学习情况，为你提供个性化的指导哦！",
+                    en: "Welcome to the journey of learning circles and sectors! I'll provide personalized guidance based on your learning progress!"
+                },
+                recognition: {
+                    zh: "让我们从认识圆开始吧！试试拍照识别，我会帮你发现圆的特征~",
+                    en: "Let's start by understanding circles! Try photo recognition, I'll help you discover the characteristics of circles~"
+                },
+                drawing: {
+                    zh: "画圆是很有趣的！记住：圆心决定位置，半径决定大小。试试虚拟圆规吧！",
+                    en: "Drawing circles is fun! Remember: center determines position, radius determines size. Try the virtual compass!"
+                },
+                properties: {
+                    zh: "圆有很多神奇的性质！你知道圆有多少条对称轴吗？让我们一起探索！",
+                    en: "Circles have many amazing properties! Do you know how many axes of symmetry a circle has? Let's explore together!"
+                },
+                calculation: {
+                    zh: "现在我们来解决实际问题！披萨、花园、摩天轮...圆无处不在，计算很有用呢！",
+                    en: "Now let's solve real-world problems! Pizza, gardens, ferris wheels... circles are everywhere, and calculations are very useful!"
+                },
+                assessment: {
+                    zh: "太棒了！让我来分析一下你的学习情况，看看掌握得怎么样~",
+                    en: "Excellent! Let me analyze your learning progress and see how well you've mastered the concepts~"
+                }
+            };
+            
+            const defaultMsg = {
+                zh: "我在这里陪伴你学习，有问题随时问我！",
+                en: "I'm here to accompany your learning journey. Ask me anytime!"
+            };
+            
+            const messageObj = messages[panelId] || defaultMsg;
+            const currentMessage = messageObj[isEnglish ? 'en' : 'zh'];
+            document.getElementById('ai-message').innerHTML = currentMessage;
+        }
+
+        function toggleLanguage() {
+            isEnglish = !isEnglish;
+            const btn = document.querySelector('.bilingual-toggle');
+            btn.textContent = isEnglish ? 'EN/中' : '中/EN';
+            
+            // 切换所有可翻译的内容
+            updateContentLanguage();
+            updateAIMessage(currentPanel);
+        }
+
+        function updateContentLanguage() {
+            const translations = {
+                // 标题翻译
+                'h1': {
+                    zh: '🐋 北冥智学 Demo',
+                    en: '🐋 BeimingAI Demo'
+                },
+                'subtitle': {
+                    zh: '第四单元：圆与扇形 - 智能化学习体验',
+                    en: 'Unit 4: Circles and Sectors - AI-Enhanced Learning Experience'
+                },
+                // 导航按钮翻译
+                'nav-welcome': {
+                    zh: '课程概览',
+                    en: 'Overview'
+                },
+                'nav-recognition': {
+                    zh: '圆的认识',
+                    en: 'Understanding Circles'
+                },
+                'nav-drawing': {
+                    zh: '圆规画圆',
+                    en: 'Drawing with Compass'
+                },
+                'nav-properties': {
+                    zh: '圆的性质',
+                    en: 'Properties of Circles'
+                },
+                'nav-calculation': {
+                    zh: '计算实践',
+                    en: 'Calculations'
+                },
+                'nav-assessment': {
+                    zh: 'AI评估',
+                    en: 'AI Assessment'
+                },
+                // AI消息翻译
+                'ai-messages': {
+                    welcome: {
+                        zh: "欢迎来到圆与扇形的学习之旅！我会根据你的学习情况，为你提供个性化的指导哦！",
+                        en: "Welcome to the journey of learning circles and sectors! I'll provide personalized guidance based on your learning progress!"
+                    },
+                    recognition: {
+                        zh: "让我们从认识圆开始吧！试试拍照识别，我会帮你发现圆的特征~",
+                        en: "Let's start by understanding circles! Try photo recognition, I'll help you discover the characteristics of circles~"
+                    },
+                    drawing: {
+                        zh: "画圆是很有趣的！记住：圆心决定位置，半径决定大小。试试虚拟圆规吧！",
+                        en: "Drawing circles is fun! Remember: center determines position, radius determines size. Try the virtual compass!"
+                    },
+                    properties: {
+                        zh: "圆有很多神奇的性质！你知道圆有多少条对称轴吗？让我们一起探索！",
+                        en: "Circles have many amazing properties! Do you know how many axes of symmetry a circle has? Let's explore together!"
+                    },
+                    calculation: {
+                        zh: "现在我们来解决实际问题！披萨、花园、摩天轮...圆无处不在，计算很有用呢！",
+                        en: "Now let's solve real-world problems! Pizza, gardens, ferris wheels... circles are everywhere, and calculations are very useful!"
+                    },
+                    assessment: {
+                        zh: "太棒了！让我来分析一下你的学习情况，看看掌握得怎么样~",
+                        en: "Excellent! Let me analyze your learning progress and see how well you've mastered the concepts~"
+                    }
+                }
+            };
+
+            // 更新主标题
+            const mainTitle = document.querySelector('.header h1');
+            if (mainTitle) {
+                mainTitle.textContent = translations.h1[isEnglish ? 'en' : 'zh'];
+            }
+
+            const subtitle = document.querySelector('.header p');
+            if (subtitle) {
+                subtitle.textContent = translations.subtitle[isEnglish ? 'en' : 'zh'];
+            }
+
+            // 更新导航按钮
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const navKeys = ['nav-welcome', 'nav-recognition', 'nav-drawing', 'nav-properties', 'nav-calculation', 'nav-assessment'];
+            navButtons.forEach((btn, index) => {
+                if (translations[navKeys[index]]) {
+                    btn.textContent = translations[navKeys[index]][isEnglish ? 'en' : 'zh'];
+                }
+            });
+
+            // 更新具体内容
+            updatePanelContent();
+        }
+
+        function updatePanelContent() {
+            if (!isEnglish) return; // 如果是中文，保持原样
+            
+            // 更新欢迎页面内容
+            const welcomePanel = document.getElementById('welcome');
+            if (welcomePanel && currentPanel === 'welcome') {
+                const taskCard = welcomePanel.querySelector('.task-card h3');
+                if (taskCard) taskCard.textContent = '🎮 Today\'s Challenge';
+                
+                const taskDesc = welcomePanel.querySelector('.task-card p');
+                if (taskDesc) taskDesc.textContent = 'Master the basic concepts of circles, learn to use compass, understand symmetry, and perform circumference and area calculations with AI guidance.';
+                
+                // 更新实例卡片
+                const examples = welcomePanel.querySelectorAll('.example-card');
+                const exampleTexts = [
+                    ['🎡 Ferris Wheel', 'Explore circular applications in amusement facilities'],
+                    ['🍕 Pizza Slices', 'Sector calculations in daily life'],
+                    ['🚲 Bicycle Wheel', 'Circle symmetry and practicality']
+                ];
+                
+                examples.forEach((card, index) => {
+                    const h4 = card.querySelector('h4');
+                    const p = card.querySelector('p');
+                    if (h4 && p && exampleTexts[index]) {
+                        h4.textContent = exampleTexts[index][0];
+                        p.textContent = exampleTexts[index][1];
+                    }
+                });
+            }
+
+            // 更新圆的认识页面
+            const recognitionPanel = document.getElementById('recognition');
+            if (recognitionPanel && currentPanel === 'recognition') {
+                const title = recognitionPanel.querySelector('h2');
+                if (title) title.innerHTML = '🔍 Understanding Circles - AI-Guided Exploration <button class="bilingual-toggle" onclick="toggleLanguage()">EN/中</button>';
+                
+                const canvasText = recognitionPanel.querySelector('.interactive-canvas h3');
+                if (canvasText) canvasText.textContent = '📸 Photo Circle Recognition';
+                
+                const canvasDesc = recognitionPanel.querySelector('.interactive-canvas p');
+                if (canvasDesc) canvasDesc.textContent = 'Please take or upload a photo containing circular objects';
+            }
+
+            // 更新其他面板的英文内容...
+            updateDrawingPanelEN();
+            updatePropertiesPanelEN();
+            updateCalculationPanelEN();
+            updateAssessmentPanelEN();
+        }
+
+        function updateDrawingPanelEN() {
+            if (!isEnglish || currentPanel !== 'drawing') return;
+            
+            const panel = document.getElementById('drawing');
+            const title = panel.querySelector('h2');
+            if (title) title.innerHTML = '📐 Drawing with Compass - Virtual Experience <button class="bilingual-toggle" onclick="toggleLanguage()">EN/中</button>';
+        }
+
+        function updatePropertiesPanelEN() {
+            if (!isEnglish || currentPanel !== 'properties') return;
+            
+            const panel = document.getElementById('properties');
+            const title = panel.querySelector('h2');
+            if (title) title.innerHTML = '🔄 Circle Symmetry - Dynamic Exploration <button class="bilingual-toggle" onclick="toggleLanguage()">EN/中</button>';
+        }
+
+        function updateCalculationPanelEN() {
+            if (!isEnglish || currentPanel !== 'calculation') return;
+            
+            const panel = document.getElementById('calculation');
+            const title = panel.querySelector('h2');
+            if (title) title.innerHTML = '🧮 Circumference & Area - Smart Calculations <button class="bilingual-toggle" onclick="toggleLanguage()">EN/中</button>';
+        }
+
+        function updateAssessmentPanelEN() {
+            if (!isEnglish || currentPanel !== 'assessment') return;
+            
+            const panel = document.getElementById('assessment');
+            const title = panel.querySelector('h2');
+            if (title) title.innerHTML = '🎓 Learning Assessment - AI Analysis <button class="bilingual-toggle" onclick="toggleLanguage()">EN/中</button>';
+        }
+
+        function startCircleIdentification() {
+            const canvas = document.querySelector('#recognition .interactive-canvas');
+            canvas.innerHTML = `
+                <div style="width: 100%;">
+                    <h3>🔍 AI正在分析图片...</h3>
+                    <div style="background: #4facfe; height: 4px; border-radius: 2px; margin: 20px 0; overflow: hidden;">
+                        <div style="background: #fff; height: 100%; width: 0%; animation: loading 2s ease-in-out forwards;"></div>
+                    </div>
+                    <div id="analysis-result" style="display: none; text-align: left; margin-top: 20px;">
+                        <h4>✅ 识别结果：</h4>
+                        <p>• 发现 3 个圆形物体：钟表、杯子、硬币</p>
+                        <p>• 相似特征：都有圆滑的边界，中心到边界距离相等</p>
+                        <button onclick="showDefinition()" style="margin-top: 15px; padding: 10px 20px; background: #4facfe; color: white; border: none; border-radius: 20px;">查看圆的定义</button>
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('analysis-result').style.display = 'block';
+            }, 2000);
+        }
+
+        function showDefinition() {
+            document.getElementById('circle-definition').style.display = 'block';
+            document.getElementById('circle-definition').scrollIntoView({behavior: 'smooth'});
+        }
+
+        function startVirtualDrawing() {
+            const canvas = document.querySelector('#drawing .interactive-canvas');
+            canvas.innerHTML = `
+                <div style="width: 100%; text-align: center;">
+                    <div style="position: relative; display: inline-block;">
+                        <canvas id="drawingCanvas" width="300" height="300" style="border: 2px solid #4facfe; border-radius: 10px; background: white; cursor: crosshair;"></canvas>
+                        <div style="position: absolute; top: -40px; left: 50%; transform: translateX(-50%); background: #4facfe; color: white; padding: 5px 15px; border-radius: 15px; font-size: 0.8em;">
+                            点击确定圆心，拖拽设定半径
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <button onclick="clearCanvas()" style="margin: 5px; padding: 8px 16px; background: #ff6b6b; color: white; border: none; border-radius: 15px;">清除</button>
+                        <button onclick="perfectCircle()" style="margin: 5px; padding: 8px 16px; background: #4facfe; color: white; border: none; border-radius: 15px;">标准圆</button>
+                        <span style="margin-left: 15px; font-size: 0.9em; color: #666;">半径: <span id="radiusDisplay">0</span>cm</span>
+                    </div>
+                </div>
+            `;
+            
+            initDrawingCanvas();
+        }
+
+        function initDrawingCanvas() {
+            const canvas = document.getElementById('drawingCanvas');
+            const ctx = canvas.getContext('2d');
+            let isDrawing = false;
+            let centerX, centerY;
+            
+            canvas.addEventListener('mousedown', function(e) {
+                const rect = canvas.getBoundingClientRect();
+                centerX = e.clientX - rect.left;
+                centerY = e.clientY - rect.top;
+                isDrawing = true;
+                
+                // 清除画布
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // 画圆心点
+                ctx.fillStyle = '#4facfe';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 3, 0, 2 * Math.PI);
+                ctx.fill();
+            });
+            
+            canvas.addEventListener('mousemove', function(e) {
+                if (!isDrawing) return;
+                
+                const rect = canvas.getBoundingClientRect();
+                const currentX = e.clientX - rect.left;
+                const currentY = e.clientY - rect.top;
+                
+                // 计算半径
+                const radius = Math.sqrt(Math.pow(currentX - centerX, 2) + Math.pow(currentY - centerY, 2));
+                
+                // 清除画布
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // 重画圆心
+                ctx.fillStyle = '#4facfe';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 3, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // 画圆
+                ctx.strokeStyle = '#764ba2';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+                ctx.stroke();
+                
+                // 画半径线
+                ctx.strokeStyle = '#4facfe';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(currentX, currentY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                // 更新半径显示
+                document.getElementById('radiusDisplay').textContent = (radius * 0.1).toFixed(1);
+            });
+            
+            canvas.addEventListener('mouseup', function() {
+                isDrawing = false;
+                updateAIMessage('drawing');
+                document.getElementById('ai-message').innerHTML = "很好！你成功画了一个圆！半径是 " + document.getElementById('radiusDisplay').textContent + "cm。试试画不同大小的圆吧！";
+            });
+        }
+
+        function clearCanvas() {
+            const canvas = document.getElementById('drawingCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            document.getElementById('radiusDisplay').textContent = '0';
+        }
+
+        function perfectCircle() {
+            const canvas = document.getElementById('drawingCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 80;
+            
+            // 画圆心
+            ctx.fillStyle = '#4facfe';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 3, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // 画圆
+            ctx.strokeStyle = '#764ba2';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+            ctx.stroke();
+            
+            // 标记关键点
+            ctx.fillStyle = '#ff6b6b';
+            ctx.font = '12px Arial';
+            ctx.fillText('O(圆心)', centerX - 25, centerY - 10);
+            ctx.fillText('r=' + (radius * 0.1).toFixed(1) + 'cm', centerX + 10, centerY - 70);
+            
+            document.getElementById('radiusDisplay').textContent = (radius * 0.1).toFixed(1);
+        }
+
+        function exploreSymmetry() {
+            const canvas = document.querySelector('#properties .interactive-canvas');
+            canvas.innerHTML = `
+                <div style="width: 100%;">
+                    <div style="position: relative; display: inline-block;">
+                        <canvas id="symmetryCanvas" width="300" height="300" style="border: 2px solid #4facfe; border-radius: 10px; background: white; cursor: move;"></canvas>
+                        <div style="position: absolute; top: -40px; left: 50%; transform: translateX(-50%); background: #4facfe; color: white; padding: 5px 15px; border-radius: 15px; font-size: 0.8em;">
+                            拖拽鼠标探索对称轴
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <button onclick="showAllSymmetryLines()" style="margin: 5px; padding: 8px 16px; background: #4facfe; color: white; border: none; border-radius: 15px;">显示所有对称轴</button>
+                        <button onclick="animateSymmetry()" style="margin: 5px; padding: 8px 16px; background: #764ba2; color: white; border: none; border-radius: 15px;">动画演示</button>
+                    </div>
+                    <div style="margin-top: 15px; font-size: 0.9em; color: #666;">
+                        已发现对称轴: <span id="symmetryCount">1</span> 条
+                    </div>
+                </div>
+            `;
+            
+            initSymmetryCanvas();
+        }
+
+        function initSymmetryCanvas() {
+            const canvas = document.getElementById('symmetryCanvas');
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 100;
+            let mouseAngle = 0;
+            let symmetryLines = [];
+            
+            function drawCircleAndSymmetry(angle = 0) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // 画圆
+                ctx.strokeStyle = '#4facfe';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+                ctx.stroke();
+                
+                // 画圆心
+                ctx.fillStyle = '#4facfe';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 4, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // 画当前对称轴
+                ctx.strokeStyle = '#ff6b6b';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([10, 5]);
+                ctx.beginPath();
+                const x1 = centerX + Math.cos(angle) * (radius + 20);
+                const y1 = centerY + Math.sin(angle) * (radius + 20);
+                const x2 = centerX - Math.cos(angle) * (radius + 20);
+                const y2 = centerY - Math.sin(angle) * (radius + 20);
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                // 画已保存的对称轴
+                ctx.strokeStyle = '#764ba2';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([5, 3]);
+                symmetryLines.forEach(savedAngle => {
+                    ctx.beginPath();
+                    const sx1 = centerX + Math.cos(savedAngle) * (radius + 15);
+                    const sy1 = centerY + Math.sin(savedAngle) * (radius + 15);
+                    const sx2 = centerX - Math.cos(savedAngle) * (radius + 15);
+                    const sy2 = centerY - Math.sin(savedAngle) * (radius + 15);
+                    ctx.moveTo(sx1, sy1);
+                    ctx.lineTo(sx2, sy2);
+                    ctx.stroke();
+                });
+                ctx.setLineDash([]);
+            }
+            
+            canvas.addEventListener('mousemove', function(e) {
+                const rect = canvas.getBoundingClientRect();
+                const mouseX = e.clientX - rect.left;
+                const mouseY = e.clientY - rect.top;
+                
+                mouseAngle = Math.atan2(mouseY - centerY, mouseX - centerX);
+                drawCircleAndSymmetry(mouseAngle);
+            });
+            
+            canvas.addEventListener('click', function() {
+                symmetryLines.push(mouseAngle);
+                document.getElementById('symmetryCount').textContent = symmetryLines.length + 1;
+                drawCircleAndSymmetry(mouseAngle);
+            });
+            
+            // 初始绘制
+            drawCircleAndSymmetry();
+        }
+
+        function showAllSymmetryLines() {
+            const canvas = document.getElementById('symmetryCanvas');
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 100;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 画圆
+            ctx.strokeStyle = '#4facfe';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+            ctx.stroke();
+            
+            // 画多条对称轴
+            ctx.strokeStyle = '#764ba2';
+            ctx.lineWidth = 1;
+            ctx.globalAlpha = 0.6;
+            
+            for (let i = 0; i < 36; i++) {
+                const angle = (i * Math.PI) / 18; // 每10度一条线
+                ctx.beginPath();
+                const x1 = centerX + Math.cos(angle) * (radius + 20);
+                const y1 = centerY + Math.sin(angle) * (radius + 20);
+                const x2 = centerX - Math.cos(angle) * (radius + 20);
+                const y2 = centerY - Math.sin(angle) * (radius + 20);
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+            }
+            
+            ctx.globalAlpha = 1;
+            
+            // 画圆心
+            ctx.fillStyle = '#ff6b6b';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 4, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            document.getElementById('symmetryCount').textContent = '无数';
+            document.getElementById('ai-message').innerHTML = "太棒了！你发现了圆的重要性质：圆有无数条对称轴，所有对称轴都经过圆心！";
+        }
+
+        function animateSymmetry() {
+            const canvas = document.getElementById('symmetryCanvas');
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 100;
+            let angle = 0;
+            
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // 画圆
+                ctx.strokeStyle = '#4facfe';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+                ctx.stroke();
+                
+                // 画旋转的对称轴
+                ctx.strokeStyle = '#ff6b6b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                const x1 = centerX + Math.cos(angle) * (radius + 20);
+                const y1 = centerY + Math.sin(angle) * (radius + 20);
+                const x2 = centerX - Math.cos(angle) * (radius + 20);
+                const y2 = centerY - Math.sin(angle) * (radius + 20);
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                
+                // 画圆心
+                ctx.fillStyle = '#4facfe';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 4, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                angle += 0.1;
+                
+                if (angle < Math.PI * 4) {
+                    requestAnimationFrame(animate);
+                }
+            }
+            
+            animate();
+        }
+
+        function calculatePizza() {
+            const message = isEnglish ? 
+                "🍕 Pizza problem is very practical! Radius 15cm, circumference = 2πr = 2×3.14×15 = 94.2cm. Now you know how long the pizza crust is!" :
+                "🍕 披萨问题很实用！半径15cm，周长 = 2πr = 2×3.14×15 = 94.2cm。这样就知道披萨边有多长啦！";
+            document.getElementById('ai-message').innerHTML = message;
+        }
+
+        function calculateGarden() {
+            const message = isEnglish ?
+                "🌸 Garden design problem! Diameter 20m means radius 10m, area = πr² = 3.14×10² = 314 square meters. You can plant lots of flowers!" :
+                "🌸 花园设计问题！直径20m意味着半径10m，面积 = πr² = 3.14×10² = 314平方米。可以种很多花呢！";
+            document.getElementById('ai-message').innerHTML = message;
+        }
+
+        function calculateWheel() {
+            const message = isEnglish ?
+                "🎡 Ferris wheel sector calculations! This involves the arc length formula: l = (θ/360°)×2πr, where θ is the central angle in degrees. Very interesting!" :
+                "🎡 摩天轮的扇形计算！这涉及到弧长公式：l = (θ/360°)×2πr，其中θ是圆心角度数。很有趣吧！";
+            document.getElementById('ai-message').innerHTML = message;
+        }
+
+        function showRealExample(type) {
+            const examples = {
+                'ferris-wheel': {
+                    zh: "摩天轮是完美的圆形！每个座舱的轨迹都是圆弧，利用圆的性质保证平稳运行。",
+                    en: "The ferris wheel is a perfect circle! Each cabin's trajectory is a circular arc, using circle properties to ensure smooth operation."
+                },
+                'pizza': {
+                    zh: "披萨切片是扇形！每一片的弧长就是披萨边的长度，面积决定了你能吃到多少。",
+                    en: "Pizza slices are sectors! Each slice's arc length is the pizza crust length, and the area determines how much you can eat."
+                },
+                'wheel': {
+                    zh: "自行车轮子利用了圆的完美对称性，任何方向的力都能均匀分布，这就是为什么轮子是圆的！",
+                    en: "Bicycle wheels use the perfect symmetry of circles, distributing force evenly in all directions. That's why wheels are round!"
+                }
+            };
+            
+            const example = examples[type];
+            if (example) {
+                document.getElementById('ai-message').innerHTML = example[isEnglish ? 'en' : 'zh'];
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('user-input');
+            const message = input.value.trim();
+            
+            if (message) {
+                // 模拟AI回复
+                const responses = [
+                    "很好的问题！让我帮你分析一下...",
+                    "我理解你的困惑，我们一步步来看...",
+                    "这个知识点确实需要多练习，你可以试试...",
+                    "太棒了！你的理解很准确！",
+                    "让我用一个生活中的例子来解释..."
+                ];
+                
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                document.getElementById('ai-message').innerHTML = randomResponse;
+                input.value = '';
+            }
+        }
+
+        // 键盘事件
+        document.getElementById('user-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // 添加CSS动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes loading {
+                from { width: 0%; }
+                to { width: 100%; }
+            }
+            
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.05); }
+                100% { transform: scale(1); }
+            }
+            
+            .ai-assistant {
+                animation: pulse 3s infinite;
+            }
+            
+            .achievement-badge {
+                animation: fadeInUp 0.6s ease;
+                animation-fill-mode: both;
+            }
+            
+            .achievement-badge:nth-child(1) { animation-delay: 0.1s; }
+            .achievement-badge:nth-child(2) { animation-delay: 0.2s; }
+            .achievement-badge:nth-child(3) { animation-delay: 0.3s; }
+        `;
+        document.head.appendChild(style);
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateAIMessage('welcome');
+        });
+    </script>
+</body>
+</html>

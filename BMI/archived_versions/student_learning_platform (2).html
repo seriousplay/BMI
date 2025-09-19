@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北冥智学 - 小明的学习空间</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .student-dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .student-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+
+        .greeting {
+            font-size: 1.6em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ai-companion {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .ai-companion:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
+        }
+
+        .ai-companion .icon {
+            font-size: 1.2em;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .navigation {
+            display: flex;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 10px;
+            margin-bottom: 20px;
+            gap: 10px;
+            overflow-x: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-item {
+            flex: 1;
+            min-width: 140px;
+            padding: 15px 20px;
+            background: transparent;
+            color: #666;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 0.95em;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: rgba(79, 172, 254, 0.1);
+            color: #4facfe;
+            transform: translateY(-3px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .nav-item .icon {
+            font-size: 1.4em;
+        }
+
+        .content-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: none;
+            animation: slideIn 0.6s ease;
+        }
+
+        .content-panel.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 今日学习面板 */
+        .daily-greeting {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .daily-greeting::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .progress-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .progress-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #4facfe;
+            position: relative;
+        }
+
+        .progress-card.math { border-left-color: #4facfe; }
+        .progress-card.physics { border-left-color: #ffb347; }
+        .progress-card.english { border-left-color: #28ca42; }
+
+        .subject-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .subject-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .difficulty-level {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .progress-bar-container {
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e1e8ed;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 2s ease;
+        }
+
+        .progress-text {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .ai-recommendations {
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.1), rgba(0, 242, 254, 0.1));
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .ai-recommendations h4 {
+            color: #4facfe;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* AI学习助手面板 */
+        .chat-container {
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .ai-avatar {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+        }
+
+        .user-avatar {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 15px;
+            border-radius: 18px;
+            line-height: 1.5;
+        }
+
+        .message.ai .message-content {
+            background: white;
+            border: 1px solid #e1e8ed;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+        }
+
+        .chat-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e1e8ed;
+            display: flex;
+            gap: 15px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 0.95em;
+        }
+
+        .chat-input button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        /* 个人档案面板 */
+        .profile-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .level-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin-top: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 1em;
+        }
+
+        .achievements-section {
+            margin-bottom: 30px;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .achievement-badge {
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            color: #333;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .achievement-badge:hover {
+            transform: scale(1.05);
+        }
+
+        .achievement-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .achievement-name {
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        /* 协作空间面板 */
+        .project-header {
+            background: linear-gradient(135deg, #28ca42, #20bf6b);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .team-members {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .task-board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .task-column {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .task-column h3 {
+            color: #4facfe;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #4facfe;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .task-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .task-meta {
+            font-size: 0.85em;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .student-dashboard {
+                padding: 10px;
+            }
+
+            .navigation {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .nav-item {
+                min-width: 100px;
+                font-size: 0.8em;
+            }
+
+            .progress-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* 动画效果 */
+        .bounce-in {
+            animation: bounceIn 1s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.3); }
+            50% { opacity: 1; transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease;
+        }
+
+        @keyframes fadeInUp {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="student-dashboard">
+        <!-- 头部信息 -->
+        <div class="header">
+            <div class="student-info">
+                <div class="student-avatar">明</div>
+                <div>
+                    <div class="greeting">你好，小明！</div>
+                    <p style="color: #666; margin-top: 5px;">初二(3)班 • 今天是你学习的第156天</p>
+                </div>
+            </div>
+            <div class="ai-companion" onclick="showPanel('ai-chat')">
+                <div class="icon">🤖</div>
+                <div>小鲲助手</div>
+            </div>
+        </div>
+
+        <!-- 导航菜单 -->
+        <div class="navigation">
+            <button class="nav-item active" onclick="showPanel('daily')" data-panel="daily">
+                <div class="icon">📚</div>
+                <div>今日学习</div>
+            </button>
+            <button class="nav-item" onclick="showPanel('ai-chat')" data-panel="ai-chat">
+                <div class="icon">🤖</div>
+                <div>AI助手</div>
+            </button>
+            <button class="nav-item" onclick="showPanel('profile')" data-panel="profile">
+                <div class="icon">👤</div>
+                <div>个人档案</div>
+            </button>
+            <button class="nav-item" onclick="showPanel('collaboration')" data-panel="collaboration">
+                <div class="icon">👥</div>
+                <div>协作空间</div>
+            </button>
+        </div>
+
+        <!-- 今日学习面板 -->
+        <div id="daily" class="content-panel active">
+            <div class="daily-greeting bounce-in">
+                <h2 style="margin-bottom: 10px;">🌅 美好的一天开始了！</h2>
+                <p>今天有3个学习任务等着你，根据你的学习风格，我为你优化了学习路径</p>
+            </div>
+
+            <div class="progress-cards fade-in-up">
+                <div class="progress-card math">
+                    <div class="subject-header">
+                        <div class="subject-name">
+                            <span>📐</span> 数学 - 圆与扇形
+                        </div>
+                        <div class="difficulty-level">进阶</div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="background: linear-gradient(90deg, #4facfe, #00f2fe); width: 75%;"></div>
+                        </div>
+                        <div class="progress-text">掌握度: 75% • 预计完成时间: 25分钟</div>
+                    </div>
+                    <div class="ai-recommendations">
+                        <h4>🎯 小鲲建议</h4>
+                        <p>你在空间几何方面很有天赋！今天我们来挑战立体几何中的旋转体，这会让你对圆的理解更深入。</p>
+                    </div>
+                </div>
+
+                <div class="progress-card physics">
+                    <div class="subject-header">
+                        <div class="subject-name">
+                            <span>⚡</span> 物理 - 浮力实验
+                        </div>
+                        <div class="difficulty-level" style="background: linear-gradient(135deg, #ffb347, #ffd700);">基础</div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="background: linear-gradient(90deg, #ffb347, #ffd700); width: 45%;"></div>
+                        </div>
+                        <div class="progress-text">掌握度: 45% • 预计完成时间: 35分钟</div>
+                    </div>
+                    <div class="ai-recommendations">
+                        <h4>🔬 小鲲建议</h4>
+                        <p>我发现你是动觉学习者，推荐你先看3分钟实验视频，然后用家里的材料做个小实验，这样理解会更深刻。</p>
+                    </div>
+                </div>
+
+                <div class="progress-card english">
+                    <div class="subject-header">
+                        <div class="subject-name">
+                            <span>📖</span> 英语 - 阅读理解
+                        </div>
+                        <div class="difficulty-level" style="background: linear-gradient(135deg, #28ca42, #20bf6b);">标准</div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="background: linear-gradient(90deg, #28ca42, #20bf6b); width: 82%;"></div>
+                        </div>
+                        <div class="progress-text">掌握度: 82% • 预计完成时间: 20分钟</div>
+                    </div>
+                    <div class="ai-recommendations">
+                        <h4>🌟 小鲲建议</h4>
+                        <p>你的词汇量提升很快！今天的文章是关于海洋生物的，结合你喜欢的自然纪录片，应该会很有趣。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: linear-gradient(135deg, rgba(40, 202, 66, 0.1), rgba(32, 191, 107, 0.1)); border-radius: 15px; padding: 25px; margin-top: 25px;">
+                <h3 style="color: #20bf6b; margin-bottom: 15px;">🎯 今日挑战任务</h3>
+                <p style="line-height: 1.6; margin-bottom: 15px;">
+                    完成今天的学习后，你可以解锁"跨学科探索家"徽章！今天的数学圆周率知识可以和物理的波长计算结合，试试看能发现什么有趣的联系？
+                </p>
+                <button style="background: linear-gradient(135deg, #28ca42, #20bf6b); color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold;">开始探索 🚀</button>
+            </div>
+        </div>
+
+        <!-- AI学习助手面板 -->
+        <div id="ai-chat" class="content-panel">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <div style="width: 50px; height: 50px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5em;">🤖</div>
+                    <div>
+                        <h3>小鲲 - 你的AI学习伙伴</h3>
+                        <p style="opacity: 0.9; font-size: 0.9em;">24小时在线 • 苏格拉底式启发</p>
+                    </div>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai">
+                        <div class="message-avatar ai-avatar">🤖</div>
+                        <div class="message-content">
+                            小明，我注意到你今天对圆周率的历史很感兴趣！你知道吗，圆周率不仅在数学中重要，在物理学中也有很多应用。比如在波的研究中。你能想想看，圆周率和波有什么关系吗？
+                        </div>
+                    </div>
+                    
+                    <div class="message user">
+                        <div class="message-avatar user-avatar">明</div>
+                        <div class="message-content">
+                            嗯...圆和波？我想想...圆形运动会产生波吗？
+                        </div>
+                    </div>
+                    
+                    <div class="message ai">
+                        <div class="message-avatar ai-avatar">🤖</div>
+                        <div class="message-content">
+                            很好的思考方向！你想到了圆形运动。确实，当一个点在圆周上匀速运动时，它在某个方向上的投影会呈现正弦波的形状。而正弦波的周期就包含了2π！这就是为什么物理公式中经常出现π的原因。想不想我们一起画个图来验证这个想法？
+                        </div>
+                    </div>
+                    
+                    <div class="message user">
+                        <div class="message-avatar user-avatar">明</div>
+                        <div class="message-content">
+                            哇，这太有趣了！我想画图看看！
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input">
+                    <input type="text" placeholder="输入你的问题或想法..." id="chatInput">
+                    <button onclick="sendMessage()">发送</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 个人档案面板 -->
+        <div id="profile" class="content-panel">
+            <div class="profile-header">
+                <div style="font-size: 4em; margin-bottom: 15px;">🧠</div>
+                <h2>小明的学习档案</h2>
+                <p style="margin-top: 10px; opacity: 0.9;">从小鲲到大鹏，见证每一步成长</p>
+                <div class="level-badge">
+                    <span>⭐</span>
+                    <span>Level 23 - 知识探索者</span>
+                    <span>⭐</span>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card bounce-in" style="animation-delay: 0.1s;">
+                    <div class="stat-number">156</div>
+                    <div class="stat-label">学习天数</div>
+                </div>
+                <div class="stat-card bounce-in" style="animation-delay: 0.2s;">
+                    <div class="stat-number">89%</div>
+                    <div class="stat-label">平均正确率</div>
+                </div>
+                <div class="stat-card bounce-in" style="animation-delay: 0.3s;">
+                    <div class="stat-number">247</div>
+                    <div class="stat-label">解决问题数</div>
+                </div>
+                <div class="stat-card bounce-in" style="animation-delay: 0.4s;">
+                    <div class="stat-number">4.8</div>
+                    <div class="stat-label">学习专注度</div>
+                </div>
+            </div>
+
+            <div class="achievements-section">
+                <h3 style="color: #4facfe; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                    <span>🏆</span> 最近获得的成就
+                </h3>
+                <div class="achievements-grid">
+                    <div class="achievement-badge bounce-in" style="animation-delay: 0.5s;" title="连续7天主动学习">
+                        <span class="achievement-icon">🔥</span>
+                        <div class="achievement-name">学习之火</div>
+                    </div>
+                    <div class="achievement-badge bounce-in" style="animation-delay: 0.6s;" title="几何题正确率100%">
+                        <span class="achievement-icon">📐</span>
+                        <div class="achievement-name">几何大师</div>
+                    </div>
+                    <div class="achievement-badge bounce-in" style="animation-delay: 0.7s;" title="主动提问超过50次">
+                        <span class="achievement-icon">🤔</span>
+                        <div class="achievement-name">好奇宝宝</div>
+                    </div>
+                    <div class="achievement-badge bounce-in" style="animation-delay: 0.8s;" title="跨学科知识连接">
+                        <span class="achievement-icon">🌈</span>
+                        <div class="achievement-name">跨界达人</div>
+                    </div>
+                    <div class="achievement-badge bounce-in" style="animation-delay: 0.9s;" title="帮助同学解答问题">
+                        <span class="achievement-icon">🤝</span>
+                        <div class="achievement-name">乐于助人</div>
+                    </div>
+                    <div class="achievement-badge bounce-in" style="animation-delay: 1.0s;" title="创新思维突出">
+                        <span class="achievement-icon">💡</span>
+                        <div class="achievement-name">创意之星</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: linear-gradient(135deg, rgba(79, 172, 254, 0.1), rgba(0, 242, 254, 0.1)); border-radius: 15px; padding: 25px; margin-top: 25px;">
+                <h3 style="color: #4facfe; margin-bottom: 15px;">📊 学习风格分析</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div>
+                        <strong>视觉学习型</strong> (65%)
+                        <div style="background: #e1e8ed; border-radius: 10px; height: 8px; margin: 8px 0;">
+                            <div style="background: linear-gradient(90deg, #4facfe, #00f2fe); width: 65%; height: 100%; border-radius: 10px;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <strong>动觉学习型</strong> (25%)
+                        <div style="background: #e1e8ed; border-radius: 10px; height: 8px; margin: 8px 0;">
+                            <div style="background: linear-gradient(90deg, #ffb347, #ffd700); width: 25%; height: 100%; border-radius: 10px;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <strong>听觉学习型</strong> (10%)
+                        <div style="background: #e1e8ed; border-radius: 10px; height: 8px; margin: 8px 0;">
+                            <div style="background: linear-gradient(90deg, #28ca42, #20bf6b); width: 10%; height: 100%; border-radius: 10px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <p style="margin-top: 15px; color: #666; line-height: 1.5;">
+                    🎯 <strong>个性化建议：</strong>你是视觉学习者，喜欢通过图表、图像和空间关系来理解概念。建议多使用思维导图、几何图形和可视化工具来学习。
+                </p>
+            </div>
+        </div>
+
+        <!-- 协作空间面板 -->
+        <div id="collaboration" class="content-panel">
+            <div class="project-header">
+                <h2>🌊 水循环系统设计项目</h2>
+                <p style="margin-top: 10px; opacity: 0.9;">跨学科协作 • 数学 + 物理 + 英语</p>
+                <div class="team-members">
+                    <div class="member-avatar">明</div>
+                    <div class="member-avatar">红</div>
+                    <div class="member-avatar">华</div>
+                    <div class="member-avatar">李</div>
+                    <div style="color: white; margin-left: 10px; font-size: 0.9em;">+ AI协作助手</div>
+                </div>
+            </div>
+
+            <div class="task-board">
+                <div class="task-column">
+                    <h3>📋 待完成</h3>
+                    <div class="task-item" onclick="showTaskDetail('math-calc')">
+                        <div class="task-title">管道流量计算</div>
+                        <div class="task-meta">
+                            <span>👤 小明负责</span>
+                            <span>📐 数学</span>
+                        </div>
+                    </div>
+                    <div class="task-item">
+                        <div class="task-title">压力损失分析</div>
+                        <div class="task-meta">
+                            <span>👤 小华负责</span>
+                            <span>⚡ 物理</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="task-column">
+                    <h3>🔄 进行中</h3>
+                    <div class="task-item" style="border-left-color: #ffb347;">
+                        <div class="task-title">系统原理图绘制</div>
+                        <div class="task-meta">
+                            <span>👥 小红&小李</span>
+                            <span>🎨 设计</span>
+                        </div>
+                    </div>
+                    <div class="task-item" style="border-left-color: #28ca42;">
+                        <div class="task-title">英文报告撰写</div>
+                        <div class="task-meta">
+                            <span>👥 团队协作</span>
+                            <span>📖 英语</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="task-column">
+                    <h3>✅ 已完成</h3>
+                    <div class="task-item" style="border-left-color: #28ca42; opacity: 0.7;">
+                        <div class="task-title">水循环原理研究</div>
+                        <div class="task-meta">
+                            <span>👤 小明</span>
+                            <span>✅ 已完成</span>
+                        </div>
+                    </div>
+                    <div class="task-item" style="border-left-color: #28ca42; opacity: 0.7;">
+                        <div class="task-title">材料清单整理</div>
+                        <div class="task-meta">
+                            <span>👥 团队</span>
+                            <span>✅ 已完成</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: white; border-radius: 15px; padding: 25px; margin-top: 25px; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);">
+                <h3 style="color: #4facfe; margin-bottom: 15px;">🤖 AI协作建议</h3>
+                <div style="background: linear-gradient(135deg, rgba(79, 172, 254, 0.1), rgba(0, 242, 254, 0.1)); border-radius: 10px; padding: 20px;">
+                    <p style="line-height: 1.6; margin-bottom: 15px;">
+                        <strong>小明，</strong>我注意到你在数学计算方面很擅长，建议你在完成管道流量计算时，可以考虑：
+                    </p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>使用圆的面积公式计算管道截面积</li>
+                        <li>结合物理中的流体力学公式</li>
+                        <li>为团队制作可视化的计算图表</li>
+                    </ul>
+                    <p style="margin-top: 15px; color: #666;">
+                        💡 这样既能发挥你的数学优势，又能帮助团队更好地理解复杂概念！
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 任务详情弹窗 -->
+    <div id="taskModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 20px; padding: 30px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="color: #4facfe;">📐 管道流量计算任务</h3>
+                <button onclick="closeTaskModal()" style="background: none; border: none; font-size: 1.5em; cursor: pointer;">✖️</button>
+            </div>
+            
+            <div style="background: #f8f9fa; border-radius: 10px; padding: 20px; margin-bottom: 20px;">
+                <h4 style="color: #333; margin-bottom: 10px;">任务描述：</h4>
+                <p style="line-height: 1.6;">
+                    计算不同直径管道的流量，为水循环系统选择最适合的管道规格。需要运用圆的面积公式和流体力学知识。
+                </p>
+            </div>
+
+            <div style="background: linear-gradient(135deg, rgba(79, 172, 254, 0.1), rgba(0, 242, 254, 0.1)); border-radius: 10px; padding: 20px; margin-bottom: 20px;">
+                <h4 style="color: #4facfe; margin-bottom: 10px;">🤖 AI学习支持：</h4>
+                <ul style="margin-left: 20px; line-height: 1.8;">
+                    <li>提供圆面积公式的可视化演示</li>
+                    <li>解释流量与管道直径的数学关系</li>
+                    <li>生成个性化练习题帮助理解</li>
+                    <li>实时答疑和计算过程指导</li>
+                </ul>
+            </div>
+
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <button onclick="startTask()" style="background: linear-gradient(135deg, #4facfe, #00f2fe); color: white; border: none; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-weight: bold;">开始任务 🚀</button>
+                <button onclick="askAI()" style="background: white; color: #4facfe; border: 2px solid #4facfe; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-weight: bold;">询问小鲲 🤖</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 确保函数在全局作用域中定义
+        window.showPanel = function(panelId) {
+            // 隐藏所有面板
+            const panels = document.querySelectorAll('.content-panel');
+            panels.forEach(panel => {
+                panel.classList.remove('active');
+            });
+            
+            // 移除所有导航项的激活状态
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // 显示选中的面板
+            const selectedPanel = document.getElementById(panelId);
+            if (selectedPanel) {
+                selectedPanel.classList.add('active');
+            }
+            
+            // 激活对应的导航项
+            const activeNavItem = document.querySelector(`[data-panel="${panelId}"]`);
+            if (activeNavItem) {
+                activeNavItem.classList.add('active');
+            }
+        }
+
+        // AI聊天功能
+        window.sendMessage = function() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const chatMessages = document.getElementById('chatMessages');
+            
+            // 添加用户消息
+            const userMessage = document.createElement('div');
+            userMessage.className = 'message user';
+            userMessage.innerHTML = `
+                <div class="message-avatar user-avatar">明</div>
+                <div class="message-content">${message}</div>
+            `;
+            chatMessages.appendChild(userMessage);
+
+            // 清空输入框
+            input.value = '';
+
+            // 模拟AI回复
+            setTimeout(() => {
+                const aiResponses = [
+                    "很好的问题！让我们一起来探索这个概念。你觉得这个问题的关键在哪里？",
+                    "我注意到你对这个话题很感兴趣。让我们换个角度来思考...",
+                    "这让我想到了我们之前学过的内容。你能找出它们之间的联系吗？",
+                    "非常棒的思考！这说明你正在建立深层的概念理解。让我们继续深入..."
+                ];
+                
+                const randomResponse = aiResponses[Math.floor(Math.random() * aiResponses.length)];
+                
+                const aiMessage = document.createElement('div');
+                aiMessage.className = 'message ai';
+                aiMessage.innerHTML = `
+                    <div class="message-avatar ai-avatar">🤖</div>
+                    <div class="message-content">${randomResponse}</div>
+                `;
+                chatMessages.appendChild(aiMessage);
+                
+                // 滚动到底部
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 1000);
+            
+            // 滚动到底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // 任务详情功能
+        window.showTaskDetail = function(taskId) {
+            document.getElementById('taskModal').style.display = 'flex';
+        }
+
+        window.closeTaskModal = function() {
+            document.getElementById('taskModal').style.display = 'none';
+        }
+
+        window.startTask = function() {
+            alert('🚀 正在启动个性化学习任务...\n\n✨ AI已为你准备了:\n• 圆面积计算可视化工具\n• 流量计算步骤指导\n• 实时答疑支持\n\n开始你的探索之旅吧！');
+            closeTaskModal();
+        }
+
+        window.askAI = function() {
+            alert('🤖 小鲲说:\n\n"小明，这个任务很适合你的视觉学习风格！我建议你先画一个管道的横截面图，然后我们一起推导流量公式。记住，圆的面积是πr²，这是解决问题的关键！\n\n想不想我先给你展示一个具体的例子？"');
+            closeTaskModal();
+        }
+
+        // 初始化页面时确保默认面板显示
+        document.addEventListener('DOMContentLoaded', function() {
+            // 确保页面加载后立即显示默认面板
+            showPanel('daily');
+            
+            // 延迟添加动画类，创造渐进式加载效果
+            setTimeout(() => {
+                const elements = document.querySelectorAll('.progress-card');
+                elements.forEach((el, index) => {
+                    setTimeout(() => {
+                        el.classList.add('fade-in-up');
+                    }, index * 200);
+                });
+            }, 500);
+
+            // 模拟进度条动画
+            setTimeout(() => {
+                const progressBars = document.querySelectorAll('.progress-fill');
+                progressBars.forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = width;
+                    }, 100);
+                });
+            }, 1000);
+        });
+
+        // 键盘事件
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && document.getElementById('chatInput') === document.activeElement) {
+                sendMessage();
+            }
+        });
+
+        // 成就徽章点击效果
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.achievement-badge')) {
+                const badge = e.target.closest('.achievement-badge');
+                const achievementMessages = {
+                    '学习之火': '🔥 连续7天主动学习！你的学习热情点燃了整个班级！',
+                    '几何大师': '📐 几何题100%正确率！空间想象能力超强！',
+                    '好奇宝宝': '🤔 主动提问50+次！求知欲是最宝贵的品质！',
+                    '跨界达人': '🌈 成功建立跨学科知识连接！思维越来越开阔！',
+                    '乐于助人': '🤝 帮助同学解答问题！知识因分享而倍增！',
+                    '创意之星': '💡 创新思维突出！你的想法总是让人眼前一亮！'
+                };
+                
+                const achievementName = badge.querySelector('.achievement-name').textContent;
+                const message = achievementMessages[achievementName] || '🎉 恭喜获得成就！';
+                
+                alert(message);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "routing_strategy": "priority_with_fallback",
+  "providers": [
+    {
+      "name": "qwen",
+      "priority": 1,
+      "enabled": true,
+      "weight": 1.0,
+      "health_check_endpoint": "https://dashscope.aliyuncs.com/api/v1/health"
+    },
+    {
+      "name": "deepseek",
+      "priority": 2,
+      "enabled": true,
+      "weight": 0.5,
+      "health_check_endpoint": "https://api.deepseek.com/health"
+    }
+  ],
+  "failover_settings": {
+    "max_retries": 3,
+    "retry_delay": 1.0,
+    "circuit_breaker_threshold": 5,
+    "circuit_breaker_timeout": 60
+  },
+  "load_balancing": {
+    "strategy": "round_robin",
+    "health_check_interval": 300
+  }
+}

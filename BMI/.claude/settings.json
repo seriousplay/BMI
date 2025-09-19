@@ -1,0 +1,77 @@
+{
+  "hooks": {
+    "afterEdit": [
+      {
+        "name": "format_python",
+        "command": "black $FILE",
+        "description": "自动格式化Python文件",
+        "enabled": true,
+        "files": ["*.py"]
+      },
+      {
+        "name": "sort_imports",
+        "command": "isort $FILE",
+        "description": "自动排序Python导入",
+        "enabled": true,
+        "files": ["*.py"]
+      },
+      {
+        "name": "check_types",
+        "command": "mypy $FILE",
+        "description": "类型检查Python文件",
+        "enabled": true,
+        "files": ["*.py"],
+        "failOnError": false
+      }
+    ],
+    "beforeCommit": [
+      {
+        "name": "run_tests",
+        "command": "pytest tests/unit/ -x",
+        "description": "运行单元测试",
+        "enabled": true
+      },
+      {
+        "name": "security_check",
+        "command": "bandit -r app/ -f json",
+        "description": "安全扫描",
+        "enabled": true,
+        "failOnError": false
+      }
+    ]
+  },
+  "permissions": {
+    "allowDangerousOperations": false,
+    "protectedPaths": [
+      ".env.production",
+      "docker/production/",
+      "scripts/production/",
+      "alembic/versions/"
+    ],
+    "maxFileSize": "10MB",
+    "allowedCommands": [
+      "pytest",
+      "black",
+      "isort", 
+      "mypy",
+      "flake8",
+      "uvicorn",
+      "alembic",
+      "docker-compose"
+    ]
+  },
+  "ai": {
+    "maxContextSize": 200000,
+    "preferredModel": "claude-3-opus",
+    "fallbackModel": "claude-3-sonnet",
+    "temperature": 0.1,
+    "systemPrompt": "你是北冥智学项目的AI助手。优先考虑代码质量、安全性和教育价值。遵循项目的开发规范和最佳实践。"
+  },
+  "quality": {
+    "enforceCodeStyle": true,
+    "requireTests": true,
+    "minimumCoverage": 90,
+    "lintOnSave": true,
+    "typeCheckOnSave": true
+  }
+}

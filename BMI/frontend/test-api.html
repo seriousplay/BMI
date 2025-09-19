@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI API 连接测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-card {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .loading { background-color: #d1ecf1; color: #0c5460; }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🤖 AI API 连接测试</h1>
+    
+    <div class="test-card">
+        <h3>🔧 配置检查</h3>
+        <div id="config-status">检查中...</div>
+    </div>
+
+    <div class="test-card">
+        <h3>🚀 通义千问 API 测试</h3>
+        <button onclick="testQianwen()" id="qianwen-btn">测试通义千问</button>
+        <div id="qianwen-status"></div>
+        <pre id="qianwen-response" style="display:none;"></pre>
+    </div>
+
+    <div class="test-card">
+        <h3>🧠 DeepSeek API 测试</h3>
+        <button onclick="testDeepSeek()" id="deepseek-btn">测试DeepSeek</button>
+        <div id="deepseek-status"></div>
+        <pre id="deepseek-response" style="display:none;"></pre>
+    </div>
+
+    <script>
+        // 从环境变量获取API密钥
+        const QIANWEN_API_KEY = 'sk-f10b8c11c8dc4b57a1942285944608ee';
+        const DEEPSEEK_API_KEY = 'sk-db384454793f4282be3ebd0201f89a30';
+
+        // 检查配置
+        function checkConfig() {
+            const configStatus = document.getElementById('config-status');
+            
+            let status = '<div class="success">✅ 配置完整</div>';
+            status += `<p><strong>通义千问 API Key:</strong> ${QIANWEN_API_KEY ? '已配置' : '❌ 未配置'}</p>`;
+            status += `<p><strong>DeepSeek API Key:</strong> ${DEEPSEEK_API_KEY ? '已配置' : '❌ 未配置'}</p>`;
+            
+            configStatus.innerHTML = status;
+        }
+
+        // 测试通义千问API
+        async function testQianwen() {
+            const btn = document.getElementById('qianwen-btn');
+            const status = document.getElementById('qianwen-status');
+            const response = document.getElementById('qianwen-response');
+            
+            btn.disabled = true;
+            status.innerHTML = '<div class="loading">⏳ 正在测试通义千问API...</div>';
+            response.style.display = 'none';
+            
+            try {
+                const result = await fetch('https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${QIANWEN_API_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: 'qwen-turbo',
+                        input: {
+                            messages: [
+                                { role: 'system', content: '你是一个专业的教育AI助手。' },
+                                { role: 'user', content: '请简单介绍一下人工智能在教育中的应用。' }
+                            ]
+                        },
+                        parameters: {
+                            max_tokens: 200,
+                            temperature: 0.7
+                        }
+                    })
+                });
+
+                if (result.ok) {
+                    const data = await result.json();
+                    status.innerHTML = '<div class="success">✅ 通义千问API连接成功！</div>';
+                    response.textContent = JSON.stringify(data, null, 2);
+                    response.style.display = 'block';
+                } else {
+                    const errorData = await result.json();
+                    throw new Error(`HTTP ${result.status}: ${errorData.message || result.statusText}`);
+                }
+            } catch (error) {
+                status.innerHTML = `<div class="error">❌ 通义千问API连接失败: ${error.message}</div>`;
+                response.textContent = error.stack;
+                response.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // 测试DeepSeek API
+        async function testDeepSeek() {
+            const btn = document.getElementById('deepseek-btn');
+            const status = document.getElementById('deepseek-status');
+            const response = document.getElementById('deepseek-response');
+            
+            btn.disabled = true;
+            status.innerHTML = '<div class="loading">⏳ 正在测试DeepSeek API...</div>';
+            response.style.display = 'none';
+            
+            try {
+                const result = await fetch('https://api.deepseek.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${DEEPSEEK_API_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: 'deepseek-chat',
+                        messages: [
+                            { role: 'system', content: '你是一个专业的教育AI助手。' },
+                            { role: 'user', content: '请简单介绍一下人工智能在教育中的应用。' }
+                        ],
+                        max_tokens: 200,
+                        temperature: 0.7
+                    })
+                });
+
+                if (result.ok) {
+                    const data = await result.json();
+                    status.innerHTML = '<div class="success">✅ DeepSeek API连接成功！</div>';
+                    response.textContent = JSON.stringify(data, null, 2);
+                    response.style.display = 'block';
+                } else {
+                    const errorData = await result.json();
+                    throw new Error(`HTTP ${result.status}: ${errorData.message || result.statusText}`);
+                }
+            } catch (error) {
+                status.innerHTML = `<div class="error">❌ DeepSeek API连接失败: ${error.message}</div>`;
+                response.textContent = error.stack;
+                response.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // 页面加载时检查配置
+        window.onload = function() {
+            checkConfig();
+        };
+    </script>
+</body>
+</html>

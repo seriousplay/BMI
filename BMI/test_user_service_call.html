@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>测试用户服务调用</title>
+</head>
+<body>
+    <h1>测试用户管理服务</h1>
+    <button onclick="testUserService()">测试获取用户</button>
+    <div id="result"></div>
+
+    <script type="module">
+        // 模拟 Supabase 配置
+        const SUPABASE_URL = 'https://cedbpohshlpcvkuuikwt.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNlZGJwb2hzaGxwY3ZrdXVpa3d0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgwMjk2MDcsImV4cCI6MjA3MzYwNTYwN30.foeyZf69aTxkEkOIxRmGBTt-f53f5zfXqb0PbZ8yKZY';
+
+        // 简化的测试函数
+        async function testUserService() {
+            console.log('🧪 开始测试用户服务...');
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                // 1. 先测试登录
+                const loginResponse = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@beiming.ai',
+                        password: 'admin123'
+                    })
+                });
+
+                if (!loginResponse.ok) {
+                    throw new Error(`登录失败: ${loginResponse.status}`);
+                }
+
+                const authData = await loginResponse.json();
+                console.log('✅ 登录成功:', authData.user);
+
+                // 2. 使用访问令牌获取用户信息
+                const userResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${authData.access_token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!userResponse.ok) {
+                    throw new Error(`获取用户失败: ${userResponse.status}`);
+                }
+
+                const userData = await userResponse.json();
+                console.log('📄 用户数据:', userData);
+
+                // 3. 测试profiles表查询
+                const profilesResponse = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*`, {
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${authData.access_token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const profilesData = await profilesResponse.json();
+                console.log('📋 Profiles表数据:', profilesData);
+
+                // 构建显示结果
+                resultDiv.innerHTML = `
+                    <h3>测试结果</h3>
+                    <p><strong>登录状态:</strong> ✅ 成功</p>
+                    <p><strong>用户ID:</strong> ${userData.id}</p>
+                    <p><strong>邮箱:</strong> ${userData.email}</p>
+                    <p><strong>用户名:</strong> ${userData.user_metadata?.username || 'N/A'}</p>
+                    <p><strong>角色:</strong> ${userData.user_metadata?.role || 'N/A'}</p>
+                    <p><strong>Profiles表记录数:</strong> ${profilesData.length}</p>
+                    <p><strong>应该显示用户:</strong> ${profilesData.length > 0 ? '来自profiles表' : '来自auth fallback'}</p>
+                `;
+
+            } catch (error) {
+                console.error('❌ 测试失败:', error);
+                resultDiv.innerHTML = `<p style="color: red;">测试失败: ${error.message}</p>`;
+            }
+        }
+
+        // 全局函数
+        window.testUserService = testUserService;
+    </script>
+</body>
+</html>

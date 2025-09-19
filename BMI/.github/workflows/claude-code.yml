@@ -1,0 +1,300 @@
+name: Claude Code AI Assistant
+
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created]
+  pull_request:
+    types: [opened, edited, synchronize]
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  claude-assistant:
+    name: Claude Code AI助手
+    runs-on: ubuntu-latest
+    if: contains(github.event.comment.body, '@claude') || contains(github.event.issue.body, '@claude') || contains(github.event.pull_request.body, '@claude')
+    
+    permissions:
+      issues: write
+      pull-requests: write
+      contents: read
+
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: 设置Python环境
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: 安装Claude Code
+      run: |
+        pip install claude-code
+
+    - name: 分析Issue或PR
+      id: analyze
+      run: |
+        # 提取用户请求
+        if [ "${{ github.event_name }}" = "issues" ]; then
+          REQUEST="${{ github.event.issue.body }}"
+          ISSUE_NUMBER="${{ github.event.issue.number }}"
+        elif [ "${{ github.event_name }}" = "issue_comment" ]; then
+          REQUEST="${{ github.event.comment.body }}"
+          ISSUE_NUMBER="${{ github.event.issue.number }}"
+        elif [ "${{ github.event_name }}" = "pull_request" ]; then
+          REQUEST="${{ github.event.pull_request.body }}"
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+        else
+          REQUEST="${{ github.event.comment.body }}"
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+        fi
+        
+        echo "request=$REQUEST" >> $GITHUB_OUTPUT
+        echo "issue_number=$ISSUE_NUMBER" >> $GITHUB_OUTPUT
+        echo "pr_number=$PR_NUMBER" >> $GITHUB_OUTPUT
+
+    - name: Claude代码分析
+      id: claude_analysis
+      run: |
+        # 使用Claude Code进行代码分析
+        claude --headless --prompt "
+        分析以下GitHub请求，并提供专业建议：
+        
+        请求内容: ${{ steps.analyze.outputs.request }}
+        
+        请从以下角度分析：
+        1. 如果是代码问题，提供技术解决方案
+        2. 如果是功能请求，评估实现方案
+        3. 如果是Bug报告，提供调试建议
+        4. 参考CLAUDE.md中的项目规范
+        
+        请用中文回复，保持专业和友好的语调。
+        " > claude_response.txt
+        
+        # 读取响应
+        RESPONSE=$(cat claude_response.txt)
+        echo "response<<EOF" >> $GITHUB_OUTPUT
+        echo "$RESPONSE" >> $GITHUB_OUTPUT
+        echo "EOF" >> $GITHUB_OUTPUT
+
+    - name: Agent团队咨询
+      id: agent_consult
+      run: |
+        # 使用Agent团队进行专业咨询
+        python -c "
+        from agents import AgentCoordinator
+        
+        coordinator = AgentCoordinator()
+        question = '${{ steps.analyze.outputs.request }}'
+        
+        # 智能路由到合适的Agent
+        result = coordinator.route_question(question)
+        
+        print('🤖 北冥智学Agent团队回复：')
+        print()
+        print(f'👨‍💼 主要顾问: {result[\"primary_advisor\"]}')
+        print()
+        print('💡 专业建议:')
+        if isinstance(result['response'], dict):
+            if 'recommendations' in result['response']:
+                for i, rec in enumerate(result['response']['recommendations'][:3], 1):
+                    print(f'{i}. {rec}')
+            elif 'analysis' in result['response']:
+                print(result['response']['analysis'])
+        " > agent_response.txt
+        
+        AGENT_RESPONSE=$(cat agent_response.txt)
+        echo "agent_response<<EOF" >> $GITHUB_OUTPUT
+        echo "$AGENT_RESPONSE" >> $GITHUB_OUTPUT
+        echo "EOF" >> $GITHUB_OUTPUT
+
+    - name: 回复Issue
+      if: steps.analyze.outputs.issue_number
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const response = `## 🐋 北冥智学 Claude Code AI助手回复
+          
+          ### 🔍 Claude分析
+          ${{ steps.claude_analysis.outputs.response }}
+          
+          ### 🤖 Agent团队建议
+          ${{ steps.agent_consult.outputs.agent_response }}
+          
+          ---
+          
+          > 💡 这是由Claude Code AI助手和北冥智学Agent团队自动生成的回复
+          > 📚 更多信息请参考项目文档和CLAUDE.md配置文件
+          `;
+          
+          github.rest.issues.createComment({
+            issue_number: ${{ steps.analyze.outputs.issue_number }},
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: response
+          });
+
+    - name: 回复PR
+      if: steps.analyze.outputs.pr_number
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const response = `## 🐋 北冥智学 Claude Code AI助手回复
+          
+          ### 🔍 Claude代码审查
+          ${{ steps.claude_analysis.outputs.response }}
+          
+          ### 🤖 Agent团队建议
+          ${{ steps.agent_consult.outputs.agent_response }}
+          
+          ---
+          
+          > 💡 这是由Claude Code AI助手和北冥智学Agent团队自动生成的回复
+          > 📚 更多信息请参考项目文档和CLAUDE.md配置文件
+          `;
+          
+          github.rest.pulls.createReview({
+            pull_number: ${{ steps.analyze.outputs.pr_number }},
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: response,
+            event: 'COMMENT'
+          });
+
+  # 自动代码优化
+  auto-optimize:
+    name: 自动代码优化
+    runs-on: ubuntu-latest
+    if: contains(github.event.comment.body, '@claude optimize') || contains(github.event.issue.body, '@claude optimize')
+    
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: 设置Python环境
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: 安装依赖
+      run: |
+        pip install claude-code black isort flake8 mypy
+
+    - name: Claude代码优化
+      run: |
+        # 运行代码格式化
+        black .
+        isort .
+        
+        # 使用Claude进行代码优化建议
+        claude --headless --prompt "
+        请分析当前Python代码，提供优化建议：
+        1. 代码质量改进
+        2. 性能优化机会
+        3. 安全性增强
+        4. 可维护性提升
+        
+        请生成具体的改进代码。
+        " > optimization_suggestions.md
+
+    - name: 创建优化PR
+      uses: peter-evans/create-pull-request@v5
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        commit-message: "🤖 Claude Code自动优化代码"
+        title: "🤖 Claude Code代码优化建议"
+        body: |
+          ## 🤖 Claude Code自动优化
+          
+          这个PR包含了Claude Code AI助手提供的代码优化建议。
+          
+          ### 优化内容：
+          - 代码格式化 (Black + isort)
+          - 代码质量改进
+          - 性能优化
+          - 安全性增强
+          
+          请仔细审查所有更改。
+          
+          ---
+          
+          查看详细优化建议: [optimization_suggestions.md](./optimization_suggestions.md)
+        branch: claude-code-optimization
+        delete-branch: true
+
+  # Agent性能监控
+  agent-performance:
+    name: Agent性能监控
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || contains(github.event.comment.body, '@claude performance')
+    
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+
+    - name: 设置Python环境
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: 安装依赖
+      run: |
+        pip install -r requirements-dev.txt
+
+    - name: Agent性能测试
+      run: |
+        python -c "
+        import time
+        from agents import AgentCoordinator
+        
+        coordinator = AgentCoordinator()
+        
+        # 测试问题列表
+        test_questions = [
+            '我们的技术架构如何设计？',
+            '需要多少启动资金？',
+            '如何制定营销策略？',
+            '教师培训计划怎么安排？',
+            '运营执行步骤是什么？'
+        ]
+        
+        total_time = 0
+        results = []
+        
+        for question in test_questions:
+            start_time = time.time()
+            result = coordinator.route_question(question)
+            end_time = time.time()
+            
+            response_time = end_time - start_time
+            total_time += response_time
+            
+            results.append({
+                'question': question,
+                'agent': result.get('primary_advisor', 'Unknown'),
+                'response_time': response_time
+            })
+        
+        avg_time = total_time / len(test_questions)
+        
+        print(f'Agent性能监控报告')
+        print(f'平均响应时间: {avg_time:.2f}秒')
+        print(f'总测试时间: {total_time:.2f}秒')
+        print()
+        
+        for result in results:
+            print(f'{result[\"agent\"]}: {result[\"response_time\"]:.2f}s - {result[\"question\"]}')
+        " > agent_performance.txt
+
+    - name: 上传性能报告
+      uses: actions/upload-artifact@v4
+      with:
+        name: agent-performance-report
+        path: agent_performance.txt
