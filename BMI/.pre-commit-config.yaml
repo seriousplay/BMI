@@ -44,7 +44,7 @@ repos:
           types-requests,
           types-PyYAML,
           types-redis,
-          sqlalchemy[mypy]
+          "sqlalchemy[mypy]"
         ]
         exclude: ^(tests/|migrations/|alembic/)
 
