@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Supabase数据库检查工具</title>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 900px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    h1 { color: #333; margin-top: 0; }
+    .status { margin: 20px 0; padding: 15px; border-radius: 4px; }
+    .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+    .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 5px;
+    }
+    button:hover { background: #0056b3; }
+    button.danger { background: #dc3545; }
+    button.danger:hover { background: #c82333; }
+    pre {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 4px;
+      overflow-x: auto;
+      font-size: 12px;
+    }
+    .loading { text-align: center; padding: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔍 Supabase数据库检查工具</h1>
+
+    <div id="status" class="status info">
+      <strong>准备就绪</strong> - 点击下方按钮开始检查
+    </div>
+
+    <div style="margin: 20px 0;">
+      <button onclick="checkTables()">1️⃣ 检查表是否存在</button>
+      <button onclick="testQuery()">2️⃣ 测试查询</button>
+      <button onclick="checkAuth()">3️⃣ 检查认证状态</button>
+      <button onclick="showMigrationSQL()">4️⃣ 显示迁移SQL</button>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://uspohbkmqzgnirfmuurx.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzcG9oYmttcXpnbmlyZm11dXJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY3MDg1OTEsImV4cCI6MjA4MjI4NDU5MX0.zIXtLtWG_2QLHh8lTYru8XnnOy0Xam9Uz-9Ga6j6PrA';
+
+    window.supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function showStatus(message, type = 'info') {
+      const status = document.getElementById('status');
+      status.className = `status ${type}`;
+      status.innerHTML = message;
+    }
+
+    function showResult(html) {
+      document.getElementById('result').innerHTML = html;
+    }
+
+    window.checkAuth = async function() {
+      showStatus('🔄 检查认证状态...', 'info');
+      try {
+        const { data: { user }, error } = await window.supabase.auth.getUser();
+
+        if (error) throw error;
+
+        if (user) {
+          showStatus('✅ 用户已登录', 'success');
+          showResult(`
+            <h3>用户信息</h3>
+            <pre>${JSON.stringify(user, null, 2)}</pre>
+          `);
+        } else {
+          showStatus('⚠️ 用户未登录 - 请先登录系统', 'warning');
+          showResult(`
+            <div class="warning" style="margin-top: 20px;">
+              <p><strong>未登录状态</strong></p>
+              <p>请在主应用中登录后再运行检查。</p>
+              <p>或使用下面的测试账号登录：</p>
+              <button onclick="testLogin()">使用测试账号登录</button>
+            </div>
+          `);
+        }
+      } catch (e) {
+        showStatus('❌ 检查失败: ' + e.message, 'error');
+        showResult(`<pre>${JSON.stringify(e, null, 2)}</pre>`);
+      }
+    };
+
+    window.testLogin = async function() {
+      showStatus('🔄 尝试测试登录...', 'info');
+      try {
+        // 创建临时测试账号
+        const testEmail = 'test@daodecision.local';
+        const testPassword = 'Test123456!';
+
+        const { data, error } = await window.supabase.auth.signInWithPassword({
+          email: testEmail,
+          password: testPassword
+        });
+
+        if (error && error.message.includes('Invalid login')) {
+          // 账号不存在，尝试注册
+          showStatus('🔄 创建测试账号...', 'info');
+          const { error: signUpError } = await window.supabase.auth.signUp({
+            email: testEmail,
+            password: testPassword
+          });
+          if (signUpError) throw signUpError;
+          showStatus('✅ 测试账号创建成功！请检查邮箱确认链接', 'success');
+        } else if (error) {
+          throw error;
+        } else {
+          showStatus('✅ 测试登录成功', 'success');
+          await checkAuth();
+        }
+      } catch (e) {
+        showStatus('❌ 登录失败: ' + e.message, 'error');
+      }
+    };
+
+    window.checkTables = async function() {
+      showStatus('🔄 检查数据库表...', 'info');
+
+      const tables = [
+        'saved_profiles',
+        'life_events',
+        'divination_records',
+        'decade_analyses'
+      ];
+
+      let results = '<h3>表检查结果</h3><ul>';
+      let allExist = true;
+
+      for (const table of tables) {
+        try {
+          const { error } = await window.supabase
+            .from(table)
+            .select('id')
+            .limit(1);
+
+          if (error) {
+            if (error.code === '42P01' || error.message.includes('does not exist')) {
+              results += `<li>❌ <strong>${table}</strong> - 表不存在</li>`;
+              allExist = false;
+            } else if (error.code === 'PGRST116') {
+              results += `<li>✅ <strong>${table}</strong> - 表存在（无数据）</li>`;
+            } else {
+              results += `<li>⚠️ <strong>${table}</strong> - ${error.message}</li>`;
+              allExist = false;
+            }
+          } else {
+            results += `<li>✅ <strong>${table}</strong> - 表存在且可访问</li>`;
+          }
+        } catch (e) {
+          results += `<li>❌ <strong>${table}</strong> - 检查失败: ${e.message}</li>`;
+          allExist = false;
+        }
+      }
+
+      results += '</ul>';
+
+      if (!allExist) {
+        showStatus('❌ 部分表不存在 - 需要运行迁移脚本', 'error');
+        results += `
+          <div class="error" style="margin-top: 20px;">
+            <h4>⚠️ 解决方案</h4>
+            <p>请在Supabase控制台执行迁移脚本：</p>
+            <ol>
+              <li>打开 <a href="https://app.supabase.com/project/uspohbkmqzgnirfmuurx/editor" target="_blank">Supabase SQL Editor</a></li>
+              <li>复制 <code>supabase/migrations/20240101_init_database.sql</code> 的内容</li>
+              <li>粘贴到SQL编辑器并运行</li>
+              <li>返回此页面重新检查</li>
+            </ol>
+          </div>
+        `;
+      } else {
+        showStatus('✅ 所有表都存在', 'success');
+      }
+
+      showResult(results);
+    };
+
+    window.testQuery = async function() {
+      showStatus('🔄 测试decade_analyses查询...', 'info');
+
+      try {
+        const { data: { user } } = await window.supabase.auth.getUser();
+
+        if (!user) {
+          showStatus('⚠️ 请先登录', 'warning');
+          return;
+        }
+
+        const { data, error } = await window.supabase
+          .from('decade_analyses')
+          .select('*')
+          .eq('user_id', user.id)
+          .eq('start_year', 2025);
+
+        if (error) throw error;
+
+        showStatus('✅ 查询成功', 'success');
+        showResult(`
+          <h3>查询结果</h3>
+          <p>找到 <strong>${data.length}</strong> 条记录</p>
+          <pre>${JSON.stringify(data, null, 2)}</pre>
+        `);
+      } catch (e) {
+        showStatus('❌ 查询失败: ' + e.message, 'error');
+        showResult(`
+          <h3>错误详情</h3>
+          <pre>${JSON.stringify(e, null, 2)}</pre>
+          <div class="error" style="margin-top: 20px;">
+            <h4>可能的原因：</h4>
+            <ul>
+              <li>表不存在（错误代码: 42P01）→ 需要运行迁移脚本</li>
+              <li>RLS策略阻止（错误代码: 406/403）→ 检查认证状态</li>
+              <li>网络问题 → 检查Supabase连接</li>
+            </ul>
+          </div>
+        `);
+      }
+    };
+
+    window.showMigrationSQL = function() {
+      showStatus('📋 显示迁移SQL脚本', 'info');
+      showResult(`
+        <h3>数据库初始化SQL</h3>
+        <p>请复制以下SQL到 <a href="https://app.supabase.com/project/uspohbkmqzgnirfmuurx/editor" target="_blank">Supabase SQL Editor</a> 并执行：</p>
+        <button onclick="copySQL()">📋 复制SQL</button>
+        <pre id="sqlCode">-- 打开文件: supabase/migrations/20240101_init_database.sql
+-- 复制其中的所有内容到Supabase SQL编辑器
+
+-- 或者从项目根目录运行：
+-- cat supabase/migrations/20240101_init_database.sql | pbcopy
+
+-- 完整路径：
+-- /Users/heyiqing/LLM/daodecision/supabase/migrations/20240101_init_database.sql</pre>
+      `);
+    };
+
+    window.copySQL = function() {
+      const sql = document.getElementById('sqlCode').textContent;
+      navigator.clipboard.writeText(sql);
+      showStatus('✅ SQL已复制到剪贴板', 'success');
+    };
+
+    // 自动运行初始检查
+    setTimeout(() => {
+      checkAuth();
+    }, 500);
+  </script>
+</body>
+</html>
