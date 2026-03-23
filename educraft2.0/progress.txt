@@ -225,3 +225,40 @@ Started: 2026年 3月24日 星期二 07时33分34秒 CST
   - Card links wrap the entire Card component, making the whole card clickable
   - The skeleton state displays 6 cards to provide visual feedback during loading
 ---
+
+## [2026-03-24] - Story 8: 搜索和筛选组件
+- Created reusable CourseFilters component with all required functionality
+- Implemented controlled component pattern with CourseFiltersState interface
+- Added subject dropdown (语文、数学、英语、科学、音乐、美术、体育)
+- Added grade dropdown (小学1-6、初中1-3、高中1-3)
+- Implemented real-time search input with instant filtering
+- Added clear all filters button with support for individual filter removal via clickable badges
+- Display active filter tags as clickable Badge components (学科, 年级, 搜索)
+- Maintained support for combined filtering (search + subject + grade simultaneously)
+- Refactored courses page to use the new component, reducing code complexity
+- Files changed:
+  - Created: `apps/web/src/components/course/CourseFilters.tsx` (complete filters component with 120+ lines)
+  - Updated: `apps/web/src/app/courses/page.tsx` (integrated CourseFilters, removed duplicate code)
+
+**Learnings for future iterations:**
+- **Patterns discovered:**
+  - Extracting filter UI into reusable components follows the single responsibility principle
+  - Using a state interface (CourseFiltersState) makes the component API clearer and more maintainable
+  - Controlled component pattern (props + callbacks) provides better control than uncontrolled components
+  - The `<K extends keyof T>` pattern allows type-safe property updates in TypeScript
+- **Gotchas encountered:**
+  - When extracting inline filtering logic to a component, ensure the parent component still owns the filtering logic (useMemo for filteredCourses)
+  - The filter component should only handle UI state, not the actual filtering of data
+  - Individual filter removal (clicking badges) requires updating specific properties of the state object
+  - The `hasActiveFilters` check improves UX by only showing the "clear all" section when filters are active
+- **Useful context:**
+  - The CourseFilters component is a presentational component - it doesn't know about courses or data
+  - Parent component (courses page) owns both the filter state and the filtering logic (useMemo)
+  - This separation makes the component reusable for other filtered lists in the future
+  - The component uses shadcn/ui primitives (Input, Badge, Button) for consistency
+  - Filter options (SUBJECTS, GRADES) are defined as constants within the component for self-containment
+  - The component supports three types of filters: text search, subject dropdown, and grade dropdown
+  - Active filters are shown as clickable badges that remove that specific filter when clicked
+  - The "清除全部" button resets all filters to their default values
+  - Real-time filtering is achieved by the parent component's useMemo dependency on filter state
+---

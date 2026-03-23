@@ -118,7 +118,7 @@
       "id": 8,
       "title": "搜索和筛选组件",
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "创建 components/course/CourseFilters.tsx",
         "学科下拉选择（语文、数学、英语等）",
