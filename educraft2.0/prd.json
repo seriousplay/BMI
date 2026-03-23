@@ -1,0 +1,118 @@
+{
+  "featureName": "EduCraft AI Phase 1 - 对话核心",
+  "branchName": "feature/phase1-chat-core",
+  "description": "实现可对话生成完整课程的MVP，包括环境搭建、对话界面、AI集成和上下文管理",
+  "userStories": [
+    {
+      "id": 1,
+      "title": "实现 /api/chat 路由",
+      "priority": 1,
+      "passes": false,
+      "acceptanceCriteria": [
+        "创建 apps/web/src/app/api/chat/route.ts",
+        "接收 POST 请求，包含 message、context、history 字段",
+        "调用 Deepseek API 并返回响应",
+        "实现错误处理和超时机制",
+        "添加请求日志记录"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "集成 Deepseek API",
+      "priority": 1,
+      "passes": false,
+      "acceptanceCriteria": [
+        "在 .env.local 添加 DEEPSEEK_API_KEY",
+        "创建 lib/deepseek.ts 服务模块",
+        "实现流式响应 (SSE)",
+        "实现重试机制 (最多3次)",
+        "添加 API 调用限流"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "实现对话上下文管理",
+      "priority": 2,
+      "passes": false,
+      "acceptanceCriteria": [
+        "定义 ConversationContext 接口",
+        "实现上下文提取逻辑 (从对话中识别学科、年级、主题)",
+        "实现上下文更新策略",
+        "添加上下文持久化 (localStorage)",
+        "实现上下文恢复逻辑"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "优化 ChatInterface 组件",
+      "priority": 2,
+      "passes": false,
+      "acceptanceCriteria": [
+        "实现流式消息显示 (打字机效果)",
+        "添加消息重发功能",
+        "优化加载状态显示",
+        "添加错误提示组件",
+        "实现移动端响应式布局",
+        "在浏览器中验证对话功能"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "添加 Prompt 模板",
+      "priority": 3,
+      "passes": false,
+      "acceptanceCriteria": [
+        "创建 prompts/course-outline.ts",
+        "创建 prompts/context-extraction.ts",
+        "实现 Few-Shot 示例",
+        "添加输出格式验证",
+        "创建 Prompt 测试用例"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "编写单元测试",
+      "priority": 3,
+      "passes": false,
+      "acceptanceCriteria": [
+        "为 Deepseek 服务编写测试",
+        "为上下文提取逻辑编写测试",
+        "为 Prompt 模板编写测试",
+        "测试覆盖率 > 60%",
+        "所有测试通过"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "添加类型定义",
+      "priority": 2,
+      "passes": false,
+      "acceptanceCriteria": [
+        "创建 types/chat.ts (Message, Conversation)",
+        "创建 types/course.ts (Course, Outline)",
+        "创建 types/api.ts (API 请求/响应)",
+        "所有类型导出统一管理",
+        "通过 TypeScript 严格模式检查"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "实现环境变量配置",
+      "priority": 1,
+      "passes": false,
+      "acceptanceCriteria": [
+        "创建 .env.example 文件",
+        "添加 DEEPSEEK_API_KEY 配置",
+        "添加 DEEPSEEK_API_URL 配置",
+        "添加 NODE_ENV 配置",
+        "在代码中读取环境变量",
+        "添加环境变量验证"
+      ]
+    }
+  ],
+  "qualityChecks": {
+    "typecheck": "cd apps/web && npm run lint || exit 1",
+    "test": "cd apps/web && npm test -- --passWithNoTests || exit 1",
+    "build": "cd apps/web && npm run build || exit 1"
+  }
+}
