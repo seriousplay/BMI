@@ -22,7 +22,7 @@
       "id": 2,
       "title": "课程详情页",
       "priority": 1,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "创建 /courses/[id] 动态路由页面",
         "显示课程基本信息（标题、描述、学科、年级、课时）",
@@ -37,7 +37,7 @@
       "id": 3,
       "title": "本地存储课程数据",
       "priority": 1,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "创建 lib/courseStorage.ts",
         "实现 saveCourse(course) - 保存课程",

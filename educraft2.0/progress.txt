@@ -30,3 +30,76 @@ Started: 2026年 3月24日 星期二 07时33分34秒 CST
   - Relative time formatting is implemented with a custom utility function
   - The project already has Course type defined in `src/types/course.ts` with full metadata structure
 ---
+
+## [2026-03-24] - Story 2: 课程详情页
+- Implemented complete course detail page at `/courses/[id]` dynamic route
+- Created comprehensive course information display with markdown rendering
+- Added edit button that navigates to home page with courseId parameter for future editing
+- Implemented export button group (Markdown, PDF, Word) - placeholders for Story 6
+- Added delete button with custom confirmation dialog using Alert component
+- Included sidebar with course metadata (grade, duration, dates, export options)
+- Used react-markdown with remark-gfm plugin for GitHub-flavored markdown support
+- Added custom prose styling in globals.css for beautiful markdown rendering
+- Implemented loading state with spinner animation
+- Implemented not-found state with back button to course list
+- Files changed:
+  - Created: `apps/web/src/app/courses/[id]/page.tsx`
+  - Updated: `apps/web/src/app/globals.css` (added prose markdown styles)
+  - Updated: `apps/web/package.json` (added react-markdown and remark-gfm)
+
+**Learnings for future iterations:**
+- **Patterns discovered:**
+  - Next.js 16 uses `[id]` directory syntax for dynamic routes with `useParams()` hook to access route parameters
+  - The project uses React 19 with new hooks and improved type inference
+  - Tailwind CSS v4 uses a different approach - no config file, all CSS-based configuration via @import
+  - Markdown styling needs custom CSS since @tailwindcss/typography is designed for v3, not v4
+- **Gotchas encountered:**
+  - TypeScript strict mode prohibits `any` types - must use proper interfaces or `unknown`
+  - ESLint requires proper HTML entity encoding (`&ldquo;` and `&rdquo;` instead of straight quotes)
+  - The `react-markdown` library requires installation of plugins like `remark-gfm` for GitHub-flavored markdown support
+  - Prose classes need to be manually defined in Tailwind v4 since the typography plugin has compatibility issues
+- **Useful context:**
+  - Course data is currently mocked with comprehensive sample content (3 courses with full details)
+  - The detail page is ready to integrate with localStorage storage system from Story 3
+  - Export functionality shows alert placeholders - will be implemented in Story 6
+  - Delete functionality shows alert placeholder - will be implemented with courseStorage in Story 3
+  - The markdown content supports headings, lists, code blocks, tables, blockquotes, and links
+  - Course metadata is displayed in a sidebar card with proper formatting for Chinese dates
+---
+
+## [2026-03-24] - Story 3: 本地存储课程数据
+- Implemented complete local storage system for course data using localStorage API
+- Created `lib/courseStorage.ts` with full CRUD operations (save, get, getAll, delete, update)
+- Added comprehensive data validation with custom `validateCourse()` function
+- Implemented error handling with custom `CourseStorageError` class
+- Created `StoredCourse` interface that extends `Course` type with string-based dates for JSON serialization
+- Added `initializeSampleData()` function for development/demo purposes
+- Updated courses list page to load and display real data from localStorage
+- Updated course detail page to fetch, display, and delete real courses from storage
+- Added loading states to both pages for better UX
+- Files changed:
+  - Created: `apps/web/src/lib/courseStorage.ts` (complete storage module with 250+ lines)
+  - Updated: `apps/web/src/app/courses/page.tsx` (integrated real storage, added loading state)
+  - Updated: `apps/web/src/app/courses/[id]/page.tsx` (integrated real storage, real delete functionality)
+
+**Learnings for future iterations:**
+- **Patterns discovered:**
+  - localStorage stores data as strings, so Date objects must be serialized to ISO strings and parsed back when reading
+  - The project uses TypeScript's `Omit` utility type to override incompatible properties when extending interfaces
+  - Error handling in this codebase uses custom error classes that extend `Error` with additional metadata
+  - Storage operations need try-catch blocks because localStorage can throw (e.g., when disabled or quota exceeded)
+  - Server-side rendering (SSR) requires checking `typeof window !== "undefined"` before accessing localStorage
+- **Gotchas encountered:**
+  - TypeScript strict mode requires proper type assertions when parsing JSON - use `as unknown` then validate before casting to final type
+  - The `StoredCourse` interface needed to use `Omit<Course, 'createdAt' | 'updatedAt'>` because the base `Course` type has these as `Date` but storage needs them as `string`
+  - All references to course properties must use the new nested structure (e.g., `course.outline.title` instead of `course.title`)
+  - Missing properties in the data structure cause TypeScript errors at build time, not runtime
+  - The `validateCourse()` function must use type guards (`item is Course`) to satisfy TypeScript's type narrowing
+- **Useful context:**
+  - The existing `Course` type from `src/types/course.ts` has a nested structure with `outline` containing title, subject, grade, description, lessons, and totalDuration
+  - Courses are stored with auto-generated IDs using pattern: `course_${timestamp}_${randomString}`
+  - Sample data is automatically initialized on first load for demonstration purposes
+  - The storage module is designed to be extensible - future versions could add IndexedDB backend or cloud sync
+  - Both pages now show a loading spinner while data is being fetched from localStorage
+  - Delete functionality is now fully working - it removes the course from storage and redirects to the courses list
+---
