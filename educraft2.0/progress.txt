@@ -103,3 +103,125 @@ Started: 2026年 3月24日 星期二 07时33分34秒 CST
   - Both pages now show a loading spinner while data is being fetched from localStorage
   - Delete functionality is now fully working - it removes the course from storage and redirects to the courses list
 ---
+## [2026-03-24] - Story 4: 版本历史系统
+- Implemented complete version history system for courses with automatic snapshot creation
+- Created `lib/versionManager.ts` with full version management capabilities
+- Integrated version snapshot creation into `courseStorage.saveCourse()` - automatic on every update
+- Added support for change descriptions and change lists when creating versions
+- Implemented version history sidebar in course detail page displaying all versions
+- Created version preview modal with full markdown rendering
+- Implemented restore functionality with confirmation dialog
+- Added version cleanup on course deletion (removes all associated versions)
+- Implemented storage limit management (keeps only last 50 versions per course)
+- Added version statistics function for future use
+- Files changed:
+  - Created: `apps/web/src/lib/versionManager.ts` (300+ lines, complete version management system)
+  - Updated: `apps/web/src/lib/courseStorage.ts` (integrated auto-versioning, added version cleanup on delete)
+  - Updated: `apps/web/src/app/courses/[id]/page.tsx` (added version sidebar, preview modal, restore functionality)
+
+**Learnings for future iterations:**
+- **Patterns discovered:**
+  - Version history systems need to integrate with the primary storage layer to ensure automatic snapshots
+  - The `saveCourse()` function accepts an options parameter for optional behaviors (skipVersion, changeDescription)
+  - localStorage has quota limits, so version history needs automatic cleanup (kept to 50 versions per course)
+  - Version snapshots should use deep cloning (`JSON.parse(JSON.stringify())`) to prevent reference mutations
+  - When deleting parent entities, always clean up associated child entities (versions in this case)
+- **Gotchas encountered:**
+  - The version manager needs to import from courseStorage, but courseStorage also needs to import versionManager - this is handled by only importing types from versionManager in courseStorage
+  - Restoring a version should create a NEW version snapshot of the current state before restoring (done automatically by saveCourse)
+  - The preview modal uses the same markdown rendering logic as the main content area - ReactMarkdown component is reused
+  - Version numbers are calculated dynamically from existing versions (max version number + 1)
+  - Unused imports need to be removed before committing - ESLint catches `saveCourse` and `getVersionStatistics` in the detail page
+- **Useful context:**
+  - Versions are stored in a separate localStorage key (`educraft_course_versions`) to avoid bloating the main courses storage
+  - The version data structure includes the full course snapshot at that point in time, allowing complete restoration
+  - Version history is displayed in reverse chronological order (newest first) in the sidebar
+  - Relative time formatting is reused from the existing implementation (e.g., "2小时前", "3天前")
+  - The version history sidebar is scrollable with max-height to prevent taking up too much vertical space
+  - Each version card shows the version number, relative time, and optional change description
+  - Clicking a version card opens a full-screen modal with the preview and a restore button
+  - The restore confirmation shows the version number being restored to help users confirm their action
+  - The system is designed to be extensible - future versions could add diff visualization between versions
+  - Automatic version creation can be skipped by passing `skipVersion: true` to saveCourse options (useful for system operations)
+---
+
+## [2026-03-24] - Story 5: 文件管理组件
+- Implemented complete file management system for course attachments
+- Created `CourseFile` type definition in `types/course.ts` with id, name, type, size, data, uploadedAt
+- Created `lib/fileStorage.ts` utility module (300+ lines) with comprehensive file operations
+- Created `components/files/FileManager.tsx` component with drag-and-drop upload, file list, preview, and delete
+- Integrated FileManager into course detail page sidebar
+- Updated `courseStorage.ts` to handle file serialization/deserialization (Date ↔ string conversion)
+- Fixed version manager to properly handle Date objects when restoring versions
+- Implemented file type validation (PDF, Word, PPT, images) with 5MB size limit
+- Added file preview modal for images and PDFs using iframe and Next.js Image component
+- Implemented human-readable file size formatting (B, KB, MB, GB)
+- Added file icon detection based on MIME type
+- Files changed:
+  - Created: `apps/web/src/lib/fileStorage.ts` (complete file storage utilities)
+  - Created: `apps/web/src/components/files/FileManager.tsx` (file manager UI component)
+  - Updated: `apps/web/src/types/course.ts` (added CourseFile interface, updated Course type)
+  - Updated: `apps/web/src/lib/courseStorage.ts` (added file handling to saveCourse/getCourses)
+  - Updated: `apps/web/src/lib/versionManager.ts` (fixed Date handling in restoreToVersion)
+  - Updated: `apps/web/src/app/courses/[id]/page.tsx` (integrated FileManager)
+
+**Learnings for future iterations:**
+- **Patterns discovered:**
+  - File storage in localStorage requires base64 encoding, which has size limitations (5MB enforced)
+  - TypeScript's `Record<string, string[]>` type is more flexible than `as const` for file type mappings
+  - Next.js Image component requires width and height props for optimization
+  - File validation should return optional error messages, not just boolean flags
+  - Date objects in localStorage must be serialized to ISO strings and parsed back when reading
+- **Gotchas encountered:**
+  - The `typeof window !== "undefined"` check is required for localStorage access in SSR (Next.js)
+  - TypeScript strict mode prohibits `any` types - must use proper type assertions with `unknown` as intermediate
+  - When using `instanceof` for error handling, the error class must be imported as a value, not a type
+  - File input must be reset (`value = ""`) after upload to allow re-uploading the same file
+  - The `restoredCourse` in versionManager had date strings instead of Date objects - needed explicit conversion
+- **Useful context:**
+  - Files are stored as base64 strings in the course object to keep everything in localStorage
+  - The system supports previewing PDFs (via iframe) and images (via Next.js Image component)
+  - File validation checks both size (5MB limit) and type (whitelist approach for security)
+  - The FileManager component is self-contained and receives files via props, managing its own upload state
+  - File uploads trigger a course update via `updateCourse()` which creates a new version snapshot automatically
+  - The component uses drag-and-drop with visual feedback (border color change during drag)
+  - File icons are SVG strings returned by `getFileIcon()` based on MIME type category
+  - The preview modal supports downloading files by creating a temporary anchor element
+  - All file operations (upload, delete) automatically update the course and trigger version history
+---
+
+## [2026-03-24] - Story 7: 课程卡片组件
+- Created reusable CourseCard component with all required features
+- Implemented course cover with gradient backgrounds based on subject color
+- Added subject icons (emoji) for visual appeal
+- Created decorative grid pattern overlay on course covers
+- Implemented CourseCardSkeleton component for loading states
+- Added comprehensive metadata display (update time, duration, lesson count)
+- Enhanced hover effects with shadow, ring, and subtle lift animation
+- Updated courses page to use new component, reducing code complexity
+- Removed duplicate utility functions from page component
+- Files changed:
+  - Created: `apps/web/src/components/course/CourseCard.tsx` (complete card component with skeleton)
+  - Updated: `apps/web/src/app/courses/page.tsx` (integrated CourseCard, removed duplicate code)
+
+**Learnings for future iterations:**
+- **Patterns discovered:**
+  - Extracting repeated UI patterns into reusable components reduces code duplication and improves maintainability
+  - Skeleton components should mirror the exact structure of the loaded component for smooth transitions
+  - Gradient backgrounds with SVG patterns create visually appealing covers without requiring external images
+  - The `transition-all duration-200` class provides smooth animations for multiple properties
+  - Using `line-clamp-2` prevents text overflow in card titles
+- **Gotchas encountered:**
+  - Skeleton components need to match the exact height and layout of the real component to avoid layout shift
+  - The `group-hover` pattern is useful for nested hover effects, but individual hover states work better for cards
+  - When removing utility functions from a page, ensure they're not used elsewhere (getRelativeTime and getSubjectColor were only used in the card)
+  - The `-translate-y-1` class creates a subtle lift effect on hover that feels polished
+- **Useful context:**
+  - Course covers use CSS gradients (`bg-gradient-to-br`) with subject-specific colors for visual distinction
+  - Subject icons use emoji characters that are universally supported and lightweight
+  - The decorative grid pattern uses inline SVG with a `<pattern>` element for a professional look
+  - Metadata (duration, lesson count) is conditionally displayed - only shows when data exists
+  - The responsive grid (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3`) is maintained in the parent page component
+  - Card links wrap the entire Card component, making the whole card clickable
+  - The skeleton state displays 6 cards to provide visual feedback during loading
+---

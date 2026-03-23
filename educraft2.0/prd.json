@@ -1,6 +1,6 @@
 {
   "featureName": "EduCraft AI Phase 2 - 项目空间",
-  "branchName": "feature/phase2-project-workspace",
+  "branchName": "feature/phase1-chat-core",
   "description": "实现 GitHub 式的课程管理系统，支持版本控制、文件管理和导出功能",
   "userStories": [
     {
@@ -53,7 +53,7 @@
       "id": 4,
       "title": "版本历史系统",
       "priority": 2,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "创建 lib/versionManager.ts",
         "每次保存课程时自动创建版本快照",
@@ -69,7 +69,7 @@
       "id": 5,
       "title": "文件管理组件",
       "priority": 2,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "创建 components/files/FileManager.tsx",
         "显示文件列表（名称、类型、大小、上传时间）",
@@ -85,7 +85,7 @@
       "id": 6,
       "title": "课程导出功能",
       "priority": 2,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "创建 lib/exporter.ts",
         "支持 Markdown 导出（.md）",
@@ -101,7 +101,7 @@
       "id": 7,
       "title": "课程卡片组件",
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "创建 components/course/CourseCard.tsx",
         "使用 shadcn/ui Card 组件",
