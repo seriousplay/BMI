@@ -20,7 +20,7 @@
       "id": 2,
       "title": "集成 Deepseek API",
       "priority": 1,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "在 .env.local 添加 DEEPSEEK_API_KEY",
         "创建 lib/deepseek.ts 服务模块",
@@ -33,7 +33,7 @@
       "id": 3,
       "title": "实现对话上下文管理",
       "priority": 2,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "定义 ConversationContext 接口",
         "实现上下文提取逻辑 (从对话中识别学科、年级、主题)",
@@ -46,7 +46,7 @@
       "id": 4,
       "title": "优化 ChatInterface 组件",
       "priority": 2,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "实现流式消息显示 (打字机效果)",
         "添加消息重发功能",
@@ -60,7 +60,7 @@
       "id": 5,
       "title": "添加 Prompt 模板",
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "创建 prompts/course-outline.ts",
         "创建 prompts/context-extraction.ts",
@@ -73,7 +73,7 @@
       "id": 6,
       "title": "编写单元测试",
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "为 Deepseek 服务编写测试",
         "为上下文提取逻辑编写测试",
@@ -86,7 +86,7 @@
       "id": 7,
       "title": "添加类型定义",
       "priority": 2,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "创建 types/chat.ts (Message, Conversation)",
         "创建 types/course.ts (Course, Outline)",
@@ -99,7 +99,7 @@
       "id": 8,
       "title": "实现环境变量配置",
       "priority": 1,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "创建 .env.example 文件",
         "添加 DEEPSEEK_API_KEY 配置",
