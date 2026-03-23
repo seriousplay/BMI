@@ -1,0 +1,168 @@
+{
+  "featureName": "EduCraft AI Phase 2 - 项目空间",
+  "branchName": "feature/phase2-project-workspace",
+  "description": "实现 GitHub 式的课程管理系统，支持版本控制、文件管理和导出功能",
+  "userStories": [
+    {
+      "id": 1,
+      "title": "课程列表页面",
+      "priority": 1,
+      "passes": false,
+      "acceptanceCriteria": [
+        "创建 /courses 路由页面",
+        "显示课程列表（卡片视图）",
+        "每个课程卡片显示：标题、学科、年级、更新时间",
+        "支持筛选（按学科、年级）",
+        "支持搜索（按标题）",
+        "点击卡片进入课程详情页",
+        "添加新建课程按钮（跳转到对话界面）"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "课程详情页",
+      "priority": 1,
+      "passes": false,
+      "acceptanceCriteria": [
+        "创建 /courses/[id] 动态路由页面",
+        "显示课程基本信息（标题、描述、学科、年级、课时）",
+        "显示课程内容（markdown 渲染）",
+        "显示创建时间和最后更新时间",
+        "提供编辑按钮（重新进入对话）",
+        "提供导出按钮",
+        "提供删除按钮（带确认）"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "本地存储课程数据",
+      "priority": 1,
+      "passes": false,
+      "acceptanceCriteria": [
+        "创建 lib/courseStorage.ts",
+        "实现 saveCourse(course) - 保存课程",
+        "实现 getCourses() - 获取所有课程",
+        "实现 getCourse(id) - 获取单个课程",
+        "实现 deleteCourse(id) - 删除课程",
+        "实现 updateCourse(id, data) - 更新课程",
+        "数据结构包含：id, title, description, subject, grade, content, createdAt, updatedAt",
+        "添加数据验证和错误处理"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "版本历史系统",
+      "priority": 2,
+      "passes": false,
+      "acceptanceCriteria": [
+        "创建 lib/versionManager.ts",
+        "每次保存课程时自动创建版本快照",
+        "版本包含：版本号、修改时间、修改内容、修改说明",
+        "实现 getVersions(courseId) - 获取版本列表",
+        "实现 getVersion(courseId, versionId) - 获取特定版本",
+        "在课程详情页显示版本历史侧边栏",
+        "点击版本可以预览历史内容",
+        "提供恢复到此版本功能"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "文件管理组件",
+      "priority": 2,
+      "passes": false,
+      "acceptanceCriteria": [
+        "创建 components/files/FileManager.tsx",
+        "显示文件列表（名称、类型、大小、上传时间）",
+        "支持上传文件（拖拽 + 点击）",
+        "文件类型支持：PDF, Word, PPT, 图片",
+        "实现文件预览（PDF 和图片）",
+        "实现文件删除",
+        "文件存储在课程对象中（base64 或 URL）",
+        "显示文件大小（人性化格式）"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "课程导出功能",
+      "priority": 2,
+      "passes": false,
+      "acceptanceCriteria": [
+        "创建 lib/exporter.ts",
+        "支持 Markdown 导出（.md）",
+        "支持 PDF 导出（使用 jsPDF 或类似库）",
+        "支持 Word 导出（.docx）",
+        "导出内容包含：课程标题、描述、大纲、详细内容",
+        "在课程详情页添加导出按钮组",
+        "导出时显示加载状态",
+        "导出完成后自动下载文件"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "课程卡片组件",
+      "priority": 3,
+      "passes": false,
+      "acceptanceCriteria": [
+        "创建 components/course/CourseCard.tsx",
+        "使用 shadcn/ui Card 组件",
+        "显示课程封面（默认或生成）",
+        "显示学科标签（彩色 Badge）",
+        "显示年级标签",
+        "显示最后更新时间（相对时间）",
+        "悬停效果（阴影、边框）",
+        "响应式布局（grid 自适应）",
+        "加载骨架屏状态"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "搜索和筛选组件",
+      "priority": 3,
+      "passes": false,
+      "acceptanceCriteria": [
+        "创建 components/course/CourseFilters.tsx",
+        "学科下拉选择（语文、数学、英语等）",
+        "年级下拉选择（小学1-6、初中1-3、高中1-3）",
+        "搜索输入框（实时搜索）",
+        "清除筛选按钮",
+        "筛选结果实时更新",
+        "显示当前筛选条件标签",
+        "支持组合筛选"
+      ]
+    },
+    {
+      "id": 9,
+      "title": "空状态页面",
+      "priority": 3,
+      "passes": false,
+      "acceptanceCriteria": [
+        "创建 components/course/EmptyState.tsx",
+        "显示插图（Icon 或 Image）",
+        "显示提示文字还没有课程",
+        "提供开始创建按钮（跳转到对话）",
+        "提供查看示例按钮（显示示例课程）",
+        "美观的布局和动画"
+      ]
+    },
+    {
+      "id": 10,
+      "title": "删除确认对话框",
+      "priority": 3,
+      "passes": false,
+      "acceptanceCriteria": [
+        "使用 shadcn/ui AlertDialog 组件",
+        "点击删除时弹出确认对话框",
+        "显示警告信息删除后无法恢复",
+        "显示课程标题",
+        "提供取消和确认删除按钮",
+        "确认后执行删除并关闭对话框",
+        "删除成功后显示 Toast 通知"
+      ]
+    }
+  ],
+  "qualityChecks": {
+    "typecheck": "cd apps/web && npm run lint || exit 1",
+    "test": "cd apps/web && npm test -- --passWithNoTests || exit 1",
+    "build": "cd apps/web && npm run build || exit 1"
+  }
+}
