@@ -1,2 +1,53 @@
 # Ralph Progress Log - EduCraft AI 2.0
 
+## Codebase Patterns
+- This project uses Next.js 16 with App Router (not Pages Router)
+- API routes use `route.ts` files in `src/app/api/[endpoint]/` directories
+- Environment variables are read via `process.env.VARIABLE_NAME`
+- All API routes export async functions for each HTTP method (GET, POST, PUT, DELETE)
+- ESLint is configured with `eslint.config.mjs` and uses strict TypeScript rules
+- Lint command is `npm run lint` (runs eslint)
+- Error responses use NextResponse.json() with appropriate status codes
+- Request logging uses console.log with timestamped structured data
+
+---
+
+## 2026-03-23 - Story 1: 实现 /api/chat 路由
+**What was implemented:**
+- Created Deepseek API service module (`src/lib/deepseek.ts`)
+  - Implemented `callDeepseekAPI()` function with timeout and retry logic
+  - Added custom error class `DeepseekAPIError` for better error handling
+  - Implemented exponential backoff for rate limiting (429 errors)
+  - Added request/response logging and token usage tracking
+  - Created helper function `formatMessagesForDeepseek()` for message formatting
+
+- Created `/api/chat` route (`src/app/api/chat/route.ts`)
+  - Implemented POST handler with full request validation
+  - Validates required fields (message) and optional fields (context, history)
+  - Returns proper HTTP status codes (400 for bad requests, 405 for wrong methods)
+  - Comprehensive error handling with detailed error messages in development mode
+  - Request logging with timestamp, method, URL, body info, and status codes
+  - Integrated Deepseek API with 30s timeout and 3 retry attempts
+
+- Fixed ESLint warnings in `src/components/chat/chat-interface.tsx`
+  - Removed unused `error` variable in catch block
+
+**Files changed:**
+- `src/lib/deepseek.ts` (new)
+- `src/app/api/chat/route.ts` (new)
+- `src/components/chat/chat-interface.tsx` (modified)
+
+**Learnings for future iterations:**
+- **Pattern**: Next.js 16 API routes automatically support all HTTP methods if you export the handler functions (GET, POST, PUT, DELETE)
+- **Gotcha**: When using `request.json()`, always wrap in try-catch and handle JSON parse errors separately
+- **Gotcha**: TypeScript ESLint doesn't allow unused variables - use bare `catch {}` instead of `catch (error)` if error isn't used
+- **Pattern**: Use `AbortController` with setTimeout for implementing request timeouts with fetch
+- **Pattern**: Exponential backoff formula: `Math.pow(2, attempt) * 1000` gives 1s, 2s, 4s delays
+- **Pattern**: Deepseek API returns choices array - always check `data.choices[0].message.content`
+- **Context**: The frontend chat-interface already defined Message and ConversationContext interfaces, so we kept them consistent
+- **Gotcha**: Rate limiting (429) should retry with delays, but authentication errors (401) should fail immediately
+- **Context**: Token usage is available in `response.usage` - useful for monitoring costs
+- **Environment variables**: Already exists at `.env.example` with DEEPSEEK_API_KEY, DEEPSEEK_API_URL, and DEEPSEEK_MODEL
+
+---
+

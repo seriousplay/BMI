@@ -7,7 +7,7 @@
       "id": 1,
       "title": "实现 /api/chat 路由",
       "priority": 1,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "创建 apps/web/src/app/api/chat/route.ts",
         "接收 POST 请求，包含 message、context、history 字段",
