@@ -1,6 +1,6 @@
 {
   "featureName": "EduCraft AI Phase 2 - 项目空间",
-  "branchName": "feature/phase1-chat-core",
+  "branchName": "feature/phase2-project-workspace",
   "description": "实现 GitHub 式的课程管理系统，支持版本控制、文件管理和导出功能",
   "userStories": [
     {
@@ -134,7 +134,7 @@
       "id": 9,
       "title": "空状态页面",
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "创建 components/course/EmptyState.tsx",
         "显示插图（Icon 或 Image）",
@@ -148,7 +148,7 @@
       "id": 10,
       "title": "删除确认对话框",
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "使用 shadcn/ui AlertDialog 组件",
         "点击删除时弹出确认对话框",

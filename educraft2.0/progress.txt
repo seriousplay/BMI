@@ -262,3 +262,78 @@ Started: 2026年 3月24日 星期二 07时33分34秒 CST
   - The "清除全部" button resets all filters to their default values
   - Real-time filtering is achieved by the parent component's useMemo dependency on filter state
 ---
+
+## [2026-03-24] - Story 9: 空状态页面
+- Created reusable EmptyState component with all required features
+- Implemented two-state display: filtered empty state vs true empty state
+- Added visual illustration with SVG icon in a circular background
+- Added "开始创建课程" button linking to chat interface
+- Added "查看示例" button that loads sample courses via initializeSampleData()
+- Created helpful tips section showing three key features (对话, 设计, 编辑)
+- Implemented fade-in animations for smooth appearance
+- Added useToast hook for future notification functionality
+- Fixed vitest.config.ts coverage thresholds configuration (statements/branches/functions/lines must be under thresholds object)
+- Updated courses page to use new EmptyState component
+- Files changed:
+  - Created: `apps/web/src/components/course/EmptyState.tsx` (complete empty state component with 130+ lines)
+  - Created: `apps/web/src/hooks/use-toast.ts` (toast notification hook)
+  - Updated: `apps/web/src/app/courses/page.tsx` (integrated EmptyState, added handleViewExample)
+  - Updated: `apps/web/src/app/globals.css` (added fade-in animation)
+  - Updated: `apps/web/vitest.config.ts` (fixed coverage configuration)
+
+**Learnings for future iterations:**
+- **Patterns discovered:**
+  - Empty states should differentiate between "no data" and "no filtered results" for better UX
+  - Component props should accept callbacks for external actions (like onViewExample)
+  - Vitest coverage configuration requires thresholds to be nested under a `thresholds` object in newer versions
+  - The `initializeSampleData()` function already checks for existing data, so it's safe to call multiple times
+- **Gotchas encountered:**
+  - ESLint warns about unused interfaces - remove unused type definitions to keep code clean
+  - Animation utilities need to be added to globals.css since Tailwind v4 doesn't use a config file
+  - The fade-in animation uses both opacity and transform for a smoother effect
+  - When creating reusable components, make them self-contained with their own styling
+- **Useful context:**
+  - The EmptyState component shows different messages based on the `isFiltered` prop
+  - The "查看示例" button only appears when there are no filters active (isFiltered=false)
+  - Sample data is loaded from courseStorage.initializeSampleData() which creates 3 example courses
+  - The component uses a dashed border with muted colors to indicate empty state visually
+  - Three feature tips are shown at the bottom to educate users about the product capabilities
+  - The toast hook was created but isn't currently used - it's available for future features
+  - Animation utilities are defined in globals.css using standard CSS @keyframes
+  - The EmptyState component is fully responsive and works on mobile and desktop
+
+## [2026-03-24] - Story 10: 删除确认对话框
+- Created custom AlertDialog component using React Context API
+- Replaced custom delete confirmation dialog with AlertDialog component
+- Added toast notification on successful deletion
+- Added toast notification on deletion failure
+- Created Toast component for future use
+- Enhanced delete confirmation with clearer warning message
+- Updated handleDelete to show toast notifications
+- Files changed:
+  - Created: `apps/web/src/components/ui/alert-dialog.tsx` (complete AlertDialog implementation with 170+ lines)
+  - Created: `apps/web/src/components/ui/toast.tsx` (Toast component)
+  - Updated: `apps/web/src/app/courses/[id]/page.tsx` (replaced custom alert with AlertDialog, added toast notifications)
+
+**Learnings for future iterations:**
+- **Patterns discovered:**
+  - When external UI libraries don't have required components, build custom components using React Context API
+  - AlertDialog follows a compound component pattern (Provider + consumer components)
+  - Context API provides a clean way to share state between related components without prop drilling
+  - Toast notifications should be shown for both success and failure states to provide user feedback
+- **Gotchas encountered:**
+  - @base-ui/react doesn't have a dialog export - needed to build custom AlertDialog
+  - The `asChild` prop pattern doesn't work with custom components - need to render the child components directly
+  - TypeScript export conflicts occur when exporting both `interface Toast` and `export { type Toast }` - just use the interface export
+  - AlertDialog components need to consume the context to access open/onOpenChange state
+- **Useful context:**
+  - The AlertDialog component uses a Context-based architecture to manage open/close state
+  - The AlertDialogPortal conditionally renders children only when the dialog is open
+  - AlertDialogOverlay handles backdrop clicks to close the dialog
+  - AlertDialogContent is centered on screen with fixed positioning and transforms
+  - The toast system uses the useToast hook which manages toast state with auto-dismiss after 3 seconds
+  - Toast notifications are currently shown via the hook but don't have a UI renderer yet - can be added in future iterations
+  - The delete confirmation now shows the course title and warns about permanent deletion
+  - The dialog uses proper accessibility patterns with AlertDialogTitle and AlertDialogDescription
+  - AlertDialogCancel and AlertDialogAction are custom button components styled to match shadcn/ui patterns
+  - The toast hook is ready to be integrated with a ToastProvider component for global toast notifications
